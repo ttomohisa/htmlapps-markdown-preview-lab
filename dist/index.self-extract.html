@@ -414,6 +414,71 @@
       .preview-wrap { padding:0 !important; }
     }
       @media (max-width: 720px) { body > footer { display: none; } }
+
+    /* Browser Kitty header controls. Keep the touch targets on both layouts. */
+    [data-bk-actions] {
+      --bk-control-color: #666963;
+      --bk-control-hover: #20211f;
+      justify-content: flex-end;
+      align-items: center;
+      column-gap: 16px;
+    }
+    [data-bk-actions] > button[data-bk-action] {
+      box-sizing: border-box;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--bk-control-color);
+      font: 750 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: normal;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [data-bk-actions] > [data-bk-action="help"] svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+    [data-bk-actions] > button[data-bk-action]:hover {
+      color: var(--bk-control-hover);
+      background: transparent;
+      box-shadow: none;
+    }
+    [data-bk-actions] > button[data-bk-action]:active { transform: none; opacity: .65; }
+    [data-bk-actions] > button[data-bk-action]:focus:not(:focus-visible) { outline: none; }
+    [data-bk-actions] > button[data-bk-action]:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+    @media (max-width: 680px), (pointer: coarse) {
+      [data-bk-actions] { column-gap: 8px; }
+    }
+    @media (max-width: 440px) {
+      header .brand-name {
+        display: block;
+        font-size: 14px;
+        line-height: 1.2;
+        white-space: normal;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+      header .brand-name > :is(#brandName, .brand-title, [data-i18n="appName"]) {
+        display: inline;
+        white-space: normal;
+      }
+    }
   </style>
 </head>
 <body>
@@ -430,10 +495,10 @@
           <p class="brand-meta" data-i18n="brandMeta">GitHub / Qiita / Zenn の見え方を比較</p>
         </div>
       </div>
-      <div class="header-actions">
-        <button class="language-button" id="languageButton" type="button" aria-label="Switch language">EN</button>
-        <button class="header-icon-button" id="helpButton" type="button" data-i18n-title="helpTitle" data-i18n-aria="helpTitle" aria-label="使い方と注意事項" title="使い方と注意事項">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.4 2.4 0 1 1 3.8 2c-.9.6-1.6 1.1-1.6 2.3"/><path d="M12 17h.01"/></svg>
+      <div class="header-actions" data-bk-actions>
+        <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え" data-bk-action="language">EN</button>
+        <button class="header-icon-button" id="helpButton" type="button" data-i18n-title="helpTitle" data-i18n-aria="helpTitle" aria-label="使い方と注意事項" title="使い方と注意事項" data-bk-action="help" aria-haspopup="dialog" aria-controls="helpDialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg>
         </button>
       </div>
     </div>
@@ -589,7 +654,7 @@
 
   <footer><span>Markdown Preview Lab</span> · MIT License · <span data-i18n="footer">Markdownの編集はブラウザー内で完結</span></footer>
 
-  <dialog id="helpDialog">
+  <dialog id="helpDialog" data-bk-panel="help">
     <div class="dialog-header"><h2 data-i18n="helpTitle">使い方と注意事項</h2><button class="dialog-close" type="button" data-close-dialog="helpDialog" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div>
     <div class="dialog-body">
       <h3 data-i18n="helpBasicTitle">基本操作</h3>
@@ -750,7 +815,7 @@ $$
         compatFrontMatterGithub:"Leading Front Matter may appear as body text in a README.",
         compatFrontMatterQiita:"Front Matter handling depends on the publishing method.",
         formatHeading:'Heading', formatLink:'Link', formatCode:'Code', formatList:'List', boldShortcut:'Bold (Ctrl/⌘+B)', italicShortcut:'Italic (Ctrl/⌘+I)', helpShortcutsTitle:'Editing shortcuts', helpShortcuts:'In either the main or expanded editor, Ctrl/⌘+B inserts bold markup and Ctrl/⌘+I inserts italic markup. With no selection, placeholder text is inserted and selected for editing. Undo restores the text immediately before formatting.',
-        documentTools:'Document tools', outlineTab:'Outline', findTab:'Find & replace', closePanel:'Close', outlineEmpty:'No headings found.', findLabel:'Find text', replaceLabel:'Replace with', replaceOne:'Replace', replaceAll:'Replace all', matchCase:'Match case', findPrevious:'Previous', findNext:'Next', findTooMany:'Too many matches. Narrow your search.', replacedCount:'Replaced {count} occurrences', compatExpand:'Show details', compatCollapse:'Hide details', undoAction:'Undo', redoAction:'Redo', brandMeta:'Compare GitHub / Qiita / Zenn appearances', pageTitle:'Markdown Editor', pageDesc:'Switch the same Markdown between GitHub, Qiita and Zenn-inspired previews and check portability.', localOnly:'Fully local processing', mobileLocal:'Fully local processing', open:'Open', filename:'File name', download:'Save', copy:'Copy', saved:'Autosaved', saving:'Saving…', view:'View', single:'Single', compare:'Compare', style:'Style', sync:'Sync scroll', edit:'Edit', preview:'Preview', approx:'Approx. preview', drop:'Drop a Markdown file', compatTitle:'Platform compatibility check', compatDesc:'A lightweight syntax scan highlights areas worth checking before publishing elsewhere.', heuristic:'Scores are heuristic estimates and do not guarantee identical output to each platform’s official renderer.', footer:'Markdown editing stays in the browser', helpTitle:'Help & notes', helpBasicTitle:'Basics', helpBasic:'Write Markdown on the left and the preview updates immediately. Switch styles to compare GitHub, Qiita and Zenn-inspired appearances. Your draft is autosaved to LocalStorage.', helpCompareTitle:'Compare mode', helpCompare:'Compare mode shows two preview styles at once. On phones, use the Compare tab to view both previews vertically.', helpCompatTitle:'Compatibility check', helpCompat:'The checker detects GFM-specific syntax, Zenn message blocks, math, HTML and more. It is an assistive heuristic, not an exact implementation of each official parser.', helpPrivacyTitle:'Privacy / offline', helpPrivacy:'No CDN or external library is required. CSP blocks external network requests, so remote images in Markdown are shown as placeholders rather than fetched.', helpSyntaxTitle:'Supported syntax', helpSyntaxItem1:'Headings, bold, italics, strikethrough, links, and blockquotes', helpSyntaxItem2:'Ordered and unordered lists, task lists, and tables', helpSyntaxItem3:'Inline code and fenced code blocks', helpSyntaxItem4:'Basic math blocks and Zenn-style message blocks', customCssHelp:'Target the .md preview in your CSS. Example: .md h2 { color: #16624f; }', reset:'Reset', apply:'Apply', noIssues:'No notable portability issues detected.', copied:'Markdown copied', copyFailed:'Could not copy', downloaded:'Markdown file saved', opened:'File loaded', invalidFile:'Choose a Markdown or text file', cssApplied:'Custom CSS applied', cssReset:'Custom CSS reset', cssResetFailed:'CSS was not changed because saving failed', cssResetTitle:'Reset custom CSS?', cssResetMessage:'This will remove the applied CSS and your un-applied CSS draft. Your Markdown is kept.', cancel:'Cancel', fileTooLarge:'Choose a file no larger than 5 MB', fileReadFailed:'Could not read the file', fileReadCancelled:'A new edit was made while opening the file; the import was cancelled', downloadStarted:'Markdown download started', downloadFailed:'Could not start the download', line:'Line', chars:'chars', lines:'lines', warning:'Warning', info:'Info', sampleViewing:'Sample', newDocument:'New document', newDocumentReady:'Started a blank document', notSaved:'Not saved', storageReadError:'Stored drafts could not be read. Download your Markdown to keep a copy.', storageCorrupt:'The previous stored draft cannot be read. Autosave is paused to protect it. Download your current Markdown before continuing.', storageWriteError:'Autosave failed. Download your Markdown to avoid losing it.', retrySave:'Retry', overwriteSavedData:'Overwrite stored draft', confirmOverwriteSavedData:'This will overwrite the previous stored draft. Have you downloaded any Markdown you need?', expandEditor:'Expand editor', expandedEditorTitle:'Edit Markdown in a larger window'
+        documentTools:'Document tools', outlineTab:'Outline', findTab:'Find & replace', closePanel:'Close', outlineEmpty:'No headings found.', findLabel:'Find text', replaceLabel:'Replace with', replaceOne:'Replace', replaceAll:'Replace all', matchCase:'Match case', findPrevious:'Previous', findNext:'Next', findTooMany:'Too many matches. Narrow your search.', replacedCount:'Replaced {count} occurrences', compatExpand:'Show details', compatCollapse:'Hide details', undoAction:'Undo', redoAction:'Redo', brandMeta:'Compare GitHub / Qiita / Zenn appearances', pageTitle:'Markdown Editor', pageDesc:'Switch the same Markdown between GitHub, Qiita and Zenn-inspired previews and check portability.', localOnly:'Fully local processing', mobileLocal:'Fully local processing', open:'Open', filename:'File name', download:'Save', copy:'Copy', saved:'Autosaved', saving:'Saving…', view:'View', single:'Single', compare:'Compare', style:'Style', sync:'Sync scroll', edit:'Edit', preview:'Preview', approx:'Approx. preview', drop:'Drop a Markdown file', compatTitle:'Platform compatibility check', compatDesc:'A lightweight syntax scan highlights areas worth checking before publishing elsewhere.', heuristic:'Scores are heuristic estimates and do not guarantee identical output to each platform’s official renderer.', footer:'Markdown editing stays in the browser', helpTitle:'How to use & notes', helpBasicTitle:'Basics', helpBasic:'Write Markdown on the left and the preview updates immediately. Switch styles to compare GitHub, Qiita and Zenn-inspired appearances. Your draft is autosaved to LocalStorage.', helpCompareTitle:'Compare mode', helpCompare:'Compare mode shows two preview styles at once. On phones, use the Compare tab to view both previews vertically.', helpCompatTitle:'Compatibility check', helpCompat:'The checker detects GFM-specific syntax, Zenn message blocks, math, HTML and more. It is an assistive heuristic, not an exact implementation of each official parser.', helpPrivacyTitle:'Privacy / offline', helpPrivacy:'No CDN or external library is required. CSP blocks external network requests, so remote images in Markdown are shown as placeholders rather than fetched.', helpSyntaxTitle:'Supported syntax', helpSyntaxItem1:'Headings, bold, italics, strikethrough, links, and blockquotes', helpSyntaxItem2:'Ordered and unordered lists, task lists, and tables', helpSyntaxItem3:'Inline code and fenced code blocks', helpSyntaxItem4:'Basic math blocks and Zenn-style message blocks', customCssHelp:'Target the .md preview in your CSS. Example: .md h2 { color: #16624f; }', reset:'Reset', apply:'Apply', noIssues:'No notable portability issues detected.', copied:'Markdown copied', copyFailed:'Could not copy', downloaded:'Markdown file saved', opened:'File loaded', invalidFile:'Choose a Markdown or text file', cssApplied:'Custom CSS applied', cssReset:'Custom CSS reset', cssResetFailed:'CSS was not changed because saving failed', cssResetTitle:'Reset custom CSS?', cssResetMessage:'This will remove the applied CSS and your un-applied CSS draft. Your Markdown is kept.', cancel:'Cancel', fileTooLarge:'Choose a file no larger than 5 MB', fileReadFailed:'Could not read the file', fileReadCancelled:'A new edit was made while opening the file; the import was cancelled', downloadStarted:'Markdown download started', downloadFailed:'Could not start the download', line:'Line', chars:'chars', lines:'lines', warning:'Warning', info:'Info', sampleViewing:'Sample', newDocument:'New document', newDocumentReady:'Started a blank document', notSaved:'Not saved', storageReadError:'Stored drafts could not be read. Download your Markdown to keep a copy.', storageCorrupt:'The previous stored draft cannot be read. Autosave is paused to protect it. Download your current Markdown before continuing.', storageWriteError:'Autosave failed. Download your Markdown to avoid losing it.', retrySave:'Retry', overwriteSavedData:'Overwrite stored draft', confirmOverwriteSavedData:'This will overwrite the previous stored draft. Have you downloaded any Markdown you need?', expandEditor:'Expand editor', expandedEditorTitle:'Edit Markdown in a larger window'
       }
     };
 
@@ -1141,7 +1206,9 @@ $$
       document.querySelectorAll('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));
       document.getElementById('languageButton').textContent=lang==='ja'?'EN':'JA';
-      document.getElementById('languageButton').setAttribute('aria-label',lang==='ja'?'英語に切り替え':'Switch to Japanese');
+      const languageButton = document.getElementById('languageButton');
+      languageButton.title = lang === 'ja' ? '英語に切り替え' : 'Switch to Japanese';
+      languageButton.setAttribute('aria-label', languageButton.title);
       render(); updateStorageNotice(); if(!initializing)saveState();
     }
 

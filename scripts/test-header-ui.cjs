@@ -21,7 +21,7 @@ for (const target of targets) {
   assert.match(help, /M12 17h\.01/, target + ': question-mark dot geometry');
   assert.match(help, /<svg\b[^>]*stroke-linecap="round"/, target + ': Help dot has round caps');
   assert.doesNotMatch(html, /v1\.0\.4|version-badge/, target + ': no version number in the UI');
-  const dialog = html.match(/<dialog id="helpDialog">([\s\S]*?)<\/dialog>/)?.[1];
+  const dialog = html.match(/<dialog id="helpDialog" data-bk-panel="help">([\s\S]*?)<\/dialog>/)?.[1];
   assert.ok(dialog, target + ': Help dialog exists');
   const ja = html.split('      ja: {')[1]?.split('      en: {')[0];
   const en = html.split('      en: {')[1]?.split('\n      }\n    };')[0];
