@@ -33,7 +33,7 @@ GitHub, Qiita, and Zenn modes are approximations. This project does not bundle o
 
 ## Smartphone informational footer
 
-Hide only the informational footer at the existing smartphone layout query `(max-width: 720px)`; preserve desktop visibility and functional controls. Both equivalent Japanese local-processing labels use Fully local processing in English.
+Hide the informational footer at 820px and below. Keep functional navigation and Help accessible at all widths.
 
 ## Header visibility
 
@@ -82,3 +82,11 @@ At smartphone widths of 375–720px, arrange Open, filename, Save, Copy, Undo an
 - Replace current and Replace all are undoable, capture pending edits before modifying source, and update preview and compatibility checks. Empty replacement deletes matches. Literal replacement text including `$&` is inserted unchanged.
 - Keyboard Ctrl/Command+F opens the app's Find tab. A modal expanded editor closes first, retaining the same source text before searching. Escape closes the panel, while native shortcuts for Bold, Italic, Save and Undo remain.
 - The tool panel is initially hidden. Search terms and replacement terms are not stored or uploaded; only the actual Markdown source changes participate in LocalStorage autosave and .md downloads. Labels and placeholders are localized in Japanese and English.
+
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.

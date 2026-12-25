@@ -1,5 +1,5 @@
 {
-  "sha256": "7607960c0f07a9c41f97dfd0c8a0c25d26d00a1cb68ddb49eb477bf00f367ea7",
+  "sha256": "e751ce865bdbdce7d5cdc33345d46ee3458c6289c2a85bbe84cb9c5f0f9b1ed6",
   "reason": "The source is already fully self-contained and has zero external runtime dependencies.",
   "mode": "identity-copy"
 }

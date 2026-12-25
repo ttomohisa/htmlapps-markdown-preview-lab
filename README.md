@@ -272,3 +272,7 @@ On desktop, use the Document tools icon in the editor header. On phones, use the
 Ctrl/Command+F opens the app's Find tab instead of the browser's page search. If the expanded editor is open, it closes while retaining the edited text before opening Find. Escape closes the panel.
 
 In Find & Replace, borderless arrow controls sit beside the match counter for Previous / Next. Replace and Replace all are low-contrast text actions without outlined button boxes. Their actions and Undo behavior are unchanged.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.

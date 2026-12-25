@@ -1,3 +1,18 @@
+function expandAboutSource() {
+  const script = "$t=[IO.File]::ReadAllText((Join-Path $PWD 'src/index.template.html'));" +
+    "$s=& ./scripts/expand-app-info.ps1 -Template $t;" +
+    "[Console]::Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($s)))";
+  const bytes = require('node:child_process').execFileSync('pwsh', ['-NoProfile','-Command',script],
+    {cwd: root, encoding:'utf8', maxBuffer: 12 * 1024 * 1024});
+  return Buffer.from(bytes, 'base64').toString('utf8');
+}
+
+function normalizeAboutBuild(value) {
+  return value.replace(/ data-built="\d{4}-\d\d-\d\d \d\d:\d\d UTC" data-revision="(?:[a-f0-9]{40})?"/g, ' data-built="BUILD_TIME" data-revision=""')
+    .replace(/(https:\/\/github\.com\/ttomohisa\/htmlapps-markdown-preview-lab)\/tree\/[0-9a-f]{40}(?=["<])/g, '$1')
+    .replace(/(<span data-bk-en>Built<\/span><\/dt><dd(?: id="builtAt")?>)\d{4}-\d\d-\d\d \d\d:\d\d UTC<\/dd>/g, '$1BUILD_TIME</dd>');
+}
+
 // Run after scripts/check-repository.ps1. Uses only the Node.js standard library.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -30,6 +45,7 @@ const cases = [
   ['image placeholder URL and label', '![**A** & B](https://example.com/my_file_name.png?a=1&b=2)', '<span class="image-placeholder" title="https://example.com/my_file_name.png?a=1&amp;b=2">▧ <span><strong>A</strong> &amp; B · https://example.com/my_file_name.png?a=1&amp;b=2</span></span>'],
 ];
 
+const expanded = expandAboutSource();
 for (const variant of variants) {
   const source = fs.readFileSync(path.join(root, variant), 'utf8');
   const start = source.indexOf('    function escapeHtml(');
@@ -52,8 +68,9 @@ for (const variant of variants) {
       assert.equal(context.markdownToHtml(markdown, style), expected, style);
     }
   });
-  test(`${variant}: source and shipped HTML stay byte-identical`, () => {
-    const hash = file => createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex');
+  test(`${variant}: shipped HTML matches the expanded source except for build stamps`, () => {
+    const hash = file => createHash('sha256')
+      .update(normalizeAboutBuild(file === variants[0] ? expanded : fs.readFileSync(path.join(root, file), 'utf8')).replace(/\r/g,'')).digest('hex');
     assert.equal(hash(variant), hash(variants[0]));
   });
 }
