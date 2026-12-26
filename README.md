@@ -276,3 +276,7 @@ In Find & Replace, borderless arrow controls sit beside the match counter for Pr
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
+
+## v1.1.1
+
+Increase contrast for code language labels in the preview.

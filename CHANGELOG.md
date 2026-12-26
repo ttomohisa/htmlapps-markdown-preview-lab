@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 - 2026-12-26
+
+- Increase contrast for code language labels in the preview.
+
 ## 1.1.0 - Unreleased
 
 - Correct the Japanese and English README download links to the actual `dist/index.html` release file, and keep supported Markdown headings independent of old release numbers.
