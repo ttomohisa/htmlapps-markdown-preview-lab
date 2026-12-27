@@ -1,7 +1,7 @@
 # Application Specification
 
 ## Product
-**Markdown Preview Lab v1.1.2**
+**Markdown Preview Lab v1.1.3**
 
 A browser-only Markdown editor that compares GitHub, Qiita, and Zenn-inspired rendering and highlights portability concerns.
 
@@ -98,3 +98,7 @@ Increase contrast for code language labels in the preview.
 ## v1.1.2 — Interaction requirements
 
 Closing an idle tab no longer overwrites a newer draft. Pending edits still save on exit. Use the keyboard to scroll the preview. Task checkboxes are named after the corresponding task.
+
+## v1.1.3 — Interaction requirements
+
+The main and expanded editors now render a multiline edit once when the browser sends repeated notifications for the same text. Changes to text or style still update the preview immediately. Autosave works as before.

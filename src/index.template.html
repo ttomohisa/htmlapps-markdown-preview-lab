@@ -1123,14 +1123,23 @@ $$
 
     function getThemeClass(style) { return 'theme-' + (style==='custom' ? 'standard' : style); }
     function applyTheme(el, style) { el.className = `md ${getThemeClass(style)}`; }
-    function render() {
-      const md=els.editor.value, html=markdownToHtml(md,state.style);
+    let lastRenderedMarkdown;
+    function render({ fromInput = false } = {}) {
+      const md=els.editor.value;
+      // Some multiline insertions deliver many input events with the same final text.
+      // A style, language or comparison change still needs a full render.
+      if (fromInput && md===lastRenderedMarkdown) {
+        scheduleSave();
+        return;
+      }
+      const html=markdownToHtml(md,state.style);
       els.singlePreview.innerHTML=html; applyTheme(els.singlePreview,state.style); els.singlePreviewTitle.textContent=(state.style==='custom'?'Custom CSS':capitalize(state.style))+' Preview';
       const htmlA=markdownToHtml(md,state.compareA), htmlB=markdownToHtml(md,state.compareB);
       els.compareA.innerHTML=htmlA; els.compareB.innerHTML=htmlB; applyTheme(els.compareA,state.compareA); applyTheme(els.compareB,state.compareB);
       const lines=md ? md.split(/\r?\n/).length : 0; els.editorStats.textContent=`${md.length} ${t('chars')} · ${lines} ${t('lines')}`;
       updateSampleStateUI();
       runCompatibility(md); updateOutline(md); updateFindMatches(); scheduleSave();
+      lastRenderedMarkdown=md;
     }
     function capitalize(s) { return s.charAt(0).toUpperCase()+s.slice(1); }
 
@@ -1464,10 +1473,10 @@ $$
     }
     function syncExpandedEditor() {
       leaveSampleMode(); editRevision++;
-      els.editor.value=els.expandedEditor.value;
+      if (els.editor.value!==els.expandedEditor.value) els.editor.value=els.expandedEditor.value;
       els.editor.setSelectionRange(els.expandedEditor.selectionStart,els.expandedEditor.selectionEnd);
       pushHistory();
-      render();
+      render({ fromInput: true });
     }
     function closeExpandedEditorSync() {
       if(els.editor.value!==els.expandedEditor.value) { els.editor.value=els.expandedEditor.value; pushHistory(true); render(); }
@@ -1623,7 +1632,7 @@ $$
     document.querySelectorAll('[data-format]').forEach(b=>b.addEventListener('click',()=>formatSelection(b.dataset.format)));
     els.fileInput.addEventListener('change',()=>{ readFile(els.fileInput.files[0]); els.fileInput.value=''; });
     els.newDocumentButton.addEventListener('click',newDocument);
-    els.editor.addEventListener('input',()=>{ editRevision++; leaveSampleMode(); pushHistory(); render(); });
+    els.editor.addEventListener('input',()=>{ editRevision++; leaveSampleMode(); pushHistory(); render({ fromInput: true }); });
     els.editor.addEventListener('scroll',()=>syncScrollGroup(els.editor));
     els.singlePreviewScroll.addEventListener('scroll',()=>syncScrollGroup(els.singlePreviewScroll));
     els.compareScrollA.addEventListener('scroll',()=>syncScrollGroup(els.compareScrollA));
