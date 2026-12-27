@@ -72,6 +72,45 @@ for (const variant of variants) {
     assert.ok(match);
     new vm.Script(match[1]);
   });
+  test(variant + ': duplicate input notifications keep the preview current without repeating work', () => {
+    let edited;
+    const editor = {
+      value: 'A\nB',
+      addEventListener(type, handler) { if (type === 'input') edited = handler; },
+      setSelectionRange() {},
+    };
+    const els = {
+      editor, expandedEditor: { value: 'A\nB\nC' }, singlePreview: {}, singlePreviewTitle: {},
+      editorStats: {}, compareA: {}, compareB: {},
+    };
+    const previews = [], saves = [];
+    const context = vm.createContext({
+      els, state: { style: 'github', compareA: 'qiita', compareB: 'zenn' }, editRevision: 0,
+      t: key => key, capitalize: s => s,
+      markdownToHtml: (md, style) => style + '/' + md,
+      runCompatibility: md => previews.push(md), scheduleSave: () => saves.push(editor.value),
+      leaveSampleMode() {}, pushHistory() {}, updateSampleStateUI() {}, updateOutline() {}, updateFindMatches() {},
+    });
+    vm.runInContext(
+      section(source, '    function getThemeClass(', '    function capitalize(')
+      + section(source, '    function syncExpandedEditor(', '    function closeExpandedEditorSync(')
+      + source.split('\n').find(line => line.includes("els.editor.addEventListener('input'")), context);
+    for (let i = 0; i < 5; i++) edited();
+    assert.deepEqual(previews, ['A\nB']);
+    assert.equal(saves.at(-1), editor.value);
+    context.syncExpandedEditor();
+    context.syncExpandedEditor();
+    assert.deepEqual(previews, ['A\nB', 'A\nB\nC']);
+    assert.equal(saves.at(-1), 'A\nB\nC');
+    editor.value = 'A\nZ\nC';
+    edited();
+    assert.equal(els.compareB.innerHTML, 'zenn/A\nZ\nC');
+    assert.equal(saves.at(-1), editor.value);
+    context.state.style = 'standard';
+    context.render();
+    assert.equal(els.singlePreview.innerHTML, 'standard/A\nZ\nC');
+    assert.deepEqual(previews, ['A\nB', 'A\nB\nC', 'A\nZ\nC', 'A\nZ\nC']);
+  });
   test(variant + ': corrupt drafts are protected on startup and require confirmation', () => {
     const h = storageHarness(source, '{invalid JSON');
     assert.equal(h.context.loadState(), false);

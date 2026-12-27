@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 - 2026-12-28
+
+- The main and expanded editors now render a multiline edit once when the browser sends repeated notifications for the same text. Changes to text or style still update the preview immediately. Autosave works as before.
+
 ## 1.1.2 - 2026-12-27
 
 - Closing an idle tab no longer overwrites a newer draft. Pending edits still save on exit. Use the keyboard to scroll the preview. Task checkboxes are named after the corresponding task.
