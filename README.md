@@ -292,3 +292,7 @@ The main and expanded editors now render a multiline edit once when the browser 
 ## v1.1.4
 
 From the editor, press Shift+Tab to reach Go to preview, then Enter to move to the preview without changing the draft. Both comparison panes now have distinct names and support keyboard scrolling. Tab alone still inserts two spaces.
+
+## v1.1.5
+
+Fixed a problem that could move a preview back to the top while scrolling with linked panes enabled.

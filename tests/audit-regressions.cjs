@@ -111,6 +111,63 @@ for (const variant of variants) {
     assert.equal(els.singlePreview.innerHTML, 'standard/A\nZ\nC');
     assert.deepEqual(previews, ['A\nB', 'A\nB\nC', 'A\nZ\nC', 'A\nZ\nC']);
   });
+  test(variant + ': linked scroll events never move the pane that the reader scrolled', () => {
+    const pending = new Set();
+    const pane = (range, visible = true) => {
+      let top = 0;
+      const el = {
+        clientHeight: visible ? 250 : 0, scrollHeight: range + 250,
+        addEventListener(type, fn) { assert.equal(type, 'scroll'); this.onScroll = fn; },
+        get scrollTop() { return top; },
+        set scrollTop(value) {
+          const px = Math.floor(Math.max(0, Math.min(range, value)));
+          if (top !== px) { top = px; pending.add(el); }
+        }
+      };
+      return el;
+    };
+    const els = { editor: pane(7591, false), singlePreviewScroll: pane(2983, false), compareScrollA: pane(4667), compareScrollB: pane(5453) };
+    const state = { mode: 'compare', syncScroll: true };
+    const frames = [];
+    const context = vm.createContext({ els, state, syncing: false, requestAnimationFrame(fn) { frames.push(fn); } });
+    const bindings = source.split('\n').filter(line => /els\.(editor|singlePreviewScroll|compareScrollA|compareScrollB)\.addEventListener\('scroll'/.test(line));
+    assert.equal(bindings.length, 4);
+    vm.runInContext(section(source, '    function scrollRatio(', '    function openExpandedEditor(') + bindings.join('\n'), context);
+    function flush() {
+      for (let n = 0; n < 4; n++) {
+        // Delivery can occur after the next animation frame.
+        frames.splice(0).forEach(fn => fn());
+        const batch = [...pending];
+        pending.clear();
+        batch.forEach(el => el.onScroll());
+      }
+      assert.equal(pending.size, 0, 'linked panes should settle');
+    }
+    els.compareScrollB.scrollTop = 240;
+    flush();
+    assert.equal(els.compareScrollB.scrollTop, 240);
+    assert.equal(els.compareScrollA.scrollTop, Math.floor(4667 * 240 / 5453));
+    assert.equal(els.editor.scrollTop, 0);
+    els.compareScrollA.scrollTop = 612;
+    flush();
+    assert.equal(els.compareScrollA.scrollTop, 612);
+    assert.equal(els.compareScrollB.scrollTop, Math.floor(5453 * 612 / 4667));
+    state.syncScroll = false;
+    els.compareScrollB.scrollTop = 91;
+    flush();
+    assert.equal(els.compareScrollA.scrollTop, 612);
+    state.syncScroll = true;
+    state.mode = 'single';
+    els.editor.clientHeight = els.singlePreviewScroll.clientHeight = 250;
+    els.editor.scrollTop = 300;
+    flush();
+    assert.equal(els.editor.scrollTop, 300);
+    assert.equal(els.singlePreviewScroll.scrollTop, Math.floor(2983 * 300 / 7591));
+    els.singlePreviewScroll.scrollTop = 31;
+    flush();
+    assert.equal(els.singlePreviewScroll.scrollTop, 31);
+    assert.equal(els.editor.scrollTop, Math.floor(7591 * 31 / 2983));
+  });
   test(variant + ': corrupt drafts are protected on startup and require confirmation', () => {
     const h = storageHarness(source, '{invalid JSON');
     assert.equal(h.context.loadState(), false);
