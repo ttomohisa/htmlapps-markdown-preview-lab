@@ -280,3 +280,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.1.1
 
 Increase contrast for code language labels in the preview.
+
+## v1.1.2
+
+Closing an idle tab no longer overwrites a newer draft. Pending edits still save on exit. Use the keyboard to scroll the preview. Task checkboxes are named after the corresponding task.

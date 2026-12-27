@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 - 2026-12-27
+
+- Closing an idle tab no longer overwrites a newer draft. Pending edits still save on exit. Use the keyboard to scroll the preview. Task checkboxes are named after the corresponding task.
+
 ## 1.1.1 - 2026-12-26
 
 - Increase contrast for code language labels in the preview.
