@@ -1,7 +1,7 @@
 # Application Specification
 
 ## Product
-**Markdown Preview Lab v1.1.4**
+**Markdown Preview Lab v1.1.5**
 
 A browser-only Markdown editor that compares GitHub, Qiita, and Zenn-inspired rendering and highlights portability concerns.
 
@@ -106,3 +106,7 @@ The main and expanded editors now render a multiline edit once when the browser 
 ## v1.1.4 — Keyboard navigation
 
 From the editor, press Shift+Tab to reach Go to preview, then Enter to move to the preview without changing the draft. Both comparison panes now have distinct names and support keyboard scrolling. Tab alone still inserts two spaces. The focus-only button immediately before the editor opens the preview on narrow screens. On wider screens it focuses the current preview, or pane A in comparison mode. Focusing a preview preserves the original editor selection.
+
+## v1.1.5 — Linked scrolling
+
+Fixed a problem that could move a preview back to the top while scrolling with linked panes enabled. When a user scrolls one pane, move the other visible panes to the corresponding position. Do not propagate a programmatic update back to the original pane. Preserve independent scrolling when the checkbox is off.

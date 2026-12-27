@@ -910,7 +910,7 @@ $$
     };
 
     let state = { lang:'ja', style:'github', mode:'single', mobileView:'editor', compareA:'github', compareB:'qiita', customCss:'', syncScroll:true, samplePristine:true, outputFilename:'document' };
-    let history = [], historyIndex = -1, historyTimer = null, saveTimer = null, toastTimer = null, syncing = false;
+    let history = [], historyIndex = -1, historyTimer = null, saveTimer = null, toastTimer = null;
     let initializing = true, storageBlocked = '', saveError = false;
     let editRevision = 0, fileRequestId = 0, filenameRevision = 0, customCssDraft = "";
     let findMatches=[], findCursor=-1, findOverflow=false;
@@ -1458,13 +1458,25 @@ $$
 
     function scrollRatio(el) { const max=el.scrollHeight-el.clientHeight; return max>0 ? el.scrollTop/max : 0; }
     function setScrollRatio(el,ratio) { const max=el.scrollHeight-el.clientHeight; if(max>0) el.scrollTop=max*ratio; }
+    // A linked pane can emit a scroll event after the next animation frame.
+    // Remember the position the browser actually applied, including pixel rounding.
+    const linkedPositions = new WeakMap();
+    function handlePaneScroll(source) {
+      const expected=linkedPositions.get(source);
+      linkedPositions.delete(source);
+      if (expected!==undefined && Math.abs(source.scrollTop-expected)<1) return;
+      syncScrollGroup(source);
+    }
     function syncScrollGroup(source) {
-      if(!state.syncScroll||syncing)return;
-      syncing=true;
-      const ratio=scrollRatio(source);
+      if (!state.syncScroll || source.clientHeight<=0) return;
+      const ratio=Math.max(0,Math.min(1,scrollRatio(source)));
       const group=state.mode==='compare' ? [els.editor,els.compareScrollA,els.compareScrollB] : [els.editor,els.singlePreviewScroll];
-      group.forEach(target=>{ if(target!==source && target.clientHeight>0) setScrollRatio(target,ratio); });
-      requestAnimationFrame(()=>syncing=false);
+      group.forEach(target=>{
+        if (target===source || target.clientHeight<=0) return;
+        const before=target.scrollTop;
+        setScrollRatio(target,ratio);
+        if (target.scrollTop!==before) linkedPositions.set(target,target.scrollTop);
+      });
     }
 
     function openExpandedEditor() {
@@ -1645,10 +1657,10 @@ $$
     els.fileInput.addEventListener('change',()=>{ readFile(els.fileInput.files[0]); els.fileInput.value=''; });
     els.newDocumentButton.addEventListener('click',newDocument);
     els.editor.addEventListener('input',()=>{ editRevision++; leaveSampleMode(); pushHistory(); render({ fromInput: true }); });
-    els.editor.addEventListener('scroll',()=>syncScrollGroup(els.editor));
-    els.singlePreviewScroll.addEventListener('scroll',()=>syncScrollGroup(els.singlePreviewScroll));
-    els.compareScrollA.addEventListener('scroll',()=>syncScrollGroup(els.compareScrollA));
-    els.compareScrollB.addEventListener('scroll',()=>syncScrollGroup(els.compareScrollB));
+    els.editor.addEventListener('scroll',()=>handlePaneScroll(els.editor));
+    els.singlePreviewScroll.addEventListener('scroll',()=>handlePaneScroll(els.singlePreviewScroll));
+    els.compareScrollA.addEventListener('scroll',()=>handlePaneScroll(els.compareScrollA));
+    els.compareScrollB.addEventListener('scroll',()=>handlePaneScroll(els.compareScrollB));
     els.editor.addEventListener('keydown',e=>{ formatEditorShortcut(e); insertEditorTab(e); if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){ e.preventDefault(); downloadMarkdown(); } });
     ['dragenter','dragover'].forEach(ev=>els.editorPane.addEventListener(ev,e=>{ e.preventDefault(); els.editorPane.classList.add('dragging'); }));
     ['dragleave','drop'].forEach(ev=>els.editorPane.addEventListener(ev,e=>{ e.preventDefault(); els.editorPane.classList.remove('dragging'); })); els.editorPane.addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
