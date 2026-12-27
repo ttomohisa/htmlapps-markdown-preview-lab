@@ -1,5 +1,5 @@
 {
   "reason": "The source is already fully self-contained and has zero external runtime dependencies.",
-  "sha256": "3fd249aeec0be9106b4aa412024512f93cf4d36b9d0fb1fac24e15d8864d01b5",
-  "mode": "identity-copy"
+  "mode": "identity-copy",
+  "sha256": "754d624a57f0f9316f2ed62c583d28cfebfd528af6975cff2d8c554d0a21f11c"
 }

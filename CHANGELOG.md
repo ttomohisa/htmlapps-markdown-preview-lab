@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4 - 2026-12-28
+
+- From the editor, press Shift+Tab to reach Go to preview, then Enter to move to the preview without changing the draft. Both comparison panes now have distinct names and support keyboard scrolling. Tab alone still inserts two spaces.
+
 ## 1.1.3 - 2026-12-28
 
 - The main and expanded editors now render a multiline edit once when the browser sends repeated notifications for the same text. Changes to text or style still update the preview immediately. Autosave works as before.

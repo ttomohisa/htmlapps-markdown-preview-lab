@@ -52,8 +52,37 @@ const { chromium } = require('playwright');
       assert.equal(await fs.readFile(await download.path(), 'utf8'), saved);
       await page.waitForTimeout(650); await page.reload();
       assert.equal(await main.inputValue(), saved, 'autosave includes Tab');
+      // Reach the preview without putting spaces in the draft or changing its selection.
+      const active = () => page.evaluate(() => document.activeElement.id);
+      const assertJump = async (expected, key, name) => {
+        await main.focus();
+        await main.evaluate(e => e.setSelectionRange(1, 4));
+        const original = await main.inputValue();
+        await page.keyboard.press('Shift+Tab');
+        assert.equal(await active(), 'jumpToPreview');
+        const skip = page.getByRole('button', { name, exact: true });
+        assert.equal(await skip.count(), 1);
+        assert(await skip.evaluate(e => e.matches(':focus-visible') && getComputedStyle(e).clipPath === 'none'));
+        await page.keyboard.press(key);
+        assert.equal(await active(), expected);
+        assert.equal(await main.inputValue(), original);
+        assert.deepEqual(await main.evaluate(e => [e.selectionStart, e.selectionEnd]), [1, 4]);
+      };
+      await assertJump('singlePreviewScroll', 'Enter', 'プレビューに移動');
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await active(), 'editor');
+      await page.locator('[data-mode="compare"]').click();
+      await assertJump('compareScrollA', 'Space', 'プレビューに移動');
+      for (const id of ['compareScrollA', 'compareScrollB']) {
+        const region = page.locator('#' + id);
+        assert.equal(await region.getAttribute('tabindex'), '0');
+        assert.equal(await region.getAttribute('role'), 'region');
+        assert(await region.getAttribute('aria-label'));
+      }
+      await page.locator('[data-mode="single"]').click();
       await page.locator('#languageButton').click();
       await page.setViewportSize({width:390,height:844});
+      await assertJump('singlePreviewScroll', 'Enter', 'Go to preview');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       assert.deepEqual(errors, []); assert.deepEqual(requests, []);
       console.log(`PASS ${variant}: Tab ranges/caret/history/autosave/export and Shift+Tab escape, JA/EN/mobile`);
