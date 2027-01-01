@@ -41,6 +41,28 @@ function storageHarness(source, stored) {
     confirm() { confirmed = true; },
   };
 }
+// Start the app with a transient storage failure and exercise the real UI handlers.
+function retryHarness(source, stored, failures = 1) {
+  const nodes = {}, writes = [], confirmations = [];
+  const element = () => ({
+    value: '', style: {}, classList: { toggle() {}, add() {}, remove() {} },
+    setAttribute() {}, focus() {}, addEventListener(type, fn) { this[type] = fn; },
+  });
+  const document = {
+    ...element(), documentElement: {}, querySelectorAll: () => [],
+    getElementById: id => nodes[id] ??= element(),
+  };
+  const window = { ...element(), confirm(message) { confirmations.push(message); return false; } };
+  const localStorage = {
+    getItem() { if (failures-- > 0) throw Error('Read unavailable'); return stored; },
+    setItem(key, value) { writes.push(JSON.parse(value)); stored = value; },
+  };
+  vm.runInNewContext(source.match(/<script>([\s\S]*?)<\/script>/)[1], {
+    document, window, localStorage, clearTimeout() {}, setTimeout: () => 1, requestAnimationFrame() {},
+  });
+  assert.equal(nodes.saveNotice.hidden, false);
+  return { nodes, window, writes, confirmations, retry: nodes.retrySaveButton.click };
+}
 function fileHarness(source) {
   const readers = [], messages = [];
   const editor = { value: 'old draft' }, filenameInput = { value: 'old' };
@@ -190,6 +212,91 @@ for (const variant of variants) {
     assert.equal(h.context.loadState(), true);
     assert.equal(h.writes(), 0);
     assert.equal(h.raw(), input);
+  });
+  test(variant + ': retry restores a readable draft and its settings without saving the sample', () => {
+    const saved = { markdown: '# keep me', lang: 'en', style: 'zenn', compareA: 'qiita',
+      outputFilename: 'notes.md', syncScroll: false, customCss: '.md { color: red; }' };
+    const { nodes, retry, writes, window, confirmations } = retryHarness(source, JSON.stringify(saved), 2);
+    retry();
+    assert.equal(nodes.saveNotice.hidden, false);
+    retry();
+    assert.equal(nodes.editor.value, saved.markdown);
+    assert.equal(nodes.filenameInput.value, 'notes');
+    assert.equal(nodes.compareStyleA.value, saved.compareA);
+    assert.equal(nodes.syncScroll.checked, false);
+    assert.equal(nodes.customCssEditor.value, saved.customCss);
+    assert.equal(nodes.singlePreview.className, 'md theme-zenn');
+    assert.match(nodes.singlePreview.innerHTML, /<h1 id="keep-me">keep me<\/h1>/);
+    assert.equal(nodes.saveNotice.hidden, true);
+    assert.equal(nodes.saveStatus.textContent, 'Autosaved');
+    window.pagehide();
+    assert.deepEqual(writes, []);
+    assert.deepEqual(confirmations, []);
+    nodes.editor.value = 'later edit';
+    nodes.editor.input();
+    window.pagehide();
+    assert.equal(writes.at(-1).markdown, 'later edit');
+    nodes.undoButton.click();
+    assert.equal(nodes.editor.value, saved.markdown);
+  });
+  test(variant + ': retry protects both drafts until an explicit overwrite after editing', () => {
+    const { nodes, retry, writes, window, confirmations } = retryHarness(source, '{"markdown":"saved","lang":"en"}');
+    nodes.editor.value = 'new work';
+    nodes.editor.input();
+    retry();
+    assert.equal(nodes.editor.value, 'new work');
+    assert.equal(nodes.saveNotice.hidden, false);
+    assert.match(nodes.saveNoticeMessage.textContent, /下書きが見つかりました/);
+    retry(); // Cancel
+    window.pagehide();
+    assert.equal(confirmations.length, 1);
+    assert.deepEqual(writes, []);
+    const exit = { preventDefault() { this.cancelled = true; } };
+    window.beforeunload(exit);
+    assert.ok(exit.cancelled, 'leaving with unsaved work requests confirmation');
+    window.confirm = () => true;
+    retry();
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].markdown, 'new work');
+    assert.equal(writes[0].lang, 'ja');
+    assert.equal(nodes.saveNotice.hidden, true);
+  });
+  test(variant + ': retry respects an edited filename or CSS draft but allows sample translation', () => {
+    const saved = '{"markdown":"saved","lang":"en","outputFilename":"old"}';
+    const pristine = retryHarness(source, saved);
+    pristine.nodes.languageButton.click();
+    pristine.retry();
+    assert.equal(pristine.nodes.editor.value, 'saved');
+    assert.deepEqual(pristine.writes, []);
+    for (const id of ['filenameInput', 'customCssEditor']) {
+      const { nodes, retry, writes } = retryHarness(source, saved);
+      nodes.languageButton.click();
+      nodes[id].value = 'new';
+      nodes[id].input();
+      retry();
+      assert.equal(nodes[id].value, 'new');
+      assert.match(nodes.saveNoticeMessage.textContent, /A saved draft was found/);
+      assert.deepEqual(writes, []);
+    }
+  });
+  test(variant + ': retry distinguishes a missing, empty or malformed draft', () => {
+    const missing = retryHarness(source, null);
+    missing.nodes.editor.value = 'local';
+    missing.nodes.editor.input();
+    missing.retry();
+    assert.equal(missing.writes[0].markdown, 'local');
+    const empty = retryHarness(source, '{"markdown":""}');
+    empty.retry();
+    assert.equal(empty.nodes.editor.value, '');
+    assert.deepEqual(empty.writes, []);
+    for (const raw of ['{bad', '{"markdown":3}']) {
+      const broken = retryHarness(source, raw);
+      broken.retry();
+      assert.equal(broken.nodes.retrySaveButton.textContent, '保存データを上書き');
+      broken.retry();
+      assert.equal(broken.confirmations.length, 1);
+      assert.deepEqual(broken.writes, []);
+    }
   });
   test(variant + ': importing a file preserves immediate typing for Undo', () => {
     const h = fileHarness(source);

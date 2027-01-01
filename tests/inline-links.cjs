@@ -25,6 +25,7 @@ const variants = ['src/index.template.html', 'dist/index.html', 'dist/index.self
 const root = path.join(__dirname, '..');
 const escape = value => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const anchor = (label, url) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+const localLink = (label, url) => `<a href="${escape(url)}">${label}</a>`;
 const cases = [
   ['plain link', '[Simple](https://example.com/simple)', anchor('Simple', 'https://example.com/simple')],
   ['query ampersand', '[Search](https://example.com/search?q=red&lang=en)', anchor('Search', 'https://example.com/search?q=red&lang=en')],
@@ -37,7 +38,13 @@ const cases = [
   ['inline code label', '[`my_file_name` & **more**](https://example.com/my_file_name)', anchor('<code>my_file_name</code> &amp; <strong>more</strong>', 'https://example.com/my_file_name')],
   ['formatting around a link', '**[File](https://example.com/my_file_name)**', `<strong>${anchor('File', 'https://example.com/my_file_name')}</strong>`],
   ['separate links and emphasis', '[One](https://example.com/a_b_c) and _text_ [Two](https://example.com/?a=1&b=2)', `${anchor('One', 'https://example.com/a_b_c')} and <em>text</em> ${anchor('Two', 'https://example.com/?a=1&b=2')}`],
-  ['existing URL forms', '[mail](mailto:hello@example.com) [section](#my_section_name) [path](/my_file_name)', `${anchor('mail', 'mailto:hello@example.com')} ${anchor('section', '#my_section_name')} ${anchor('path', '/my_file_name')}`],
+  ['existing URL forms', '[mail](mailto:hello@example.com) [section](#my_section_name) [path](/my_file_name)', `${anchor('mail', 'mailto:hello@example.com')} ${localLink('section', '#my_section_name')} ${localLink('path', '/my_file_name')}`],
+  ['relative paths and queries', '[doc](README.md) [next](../docs/file_name.md?q=1&b=2#top) [filter](?q=a:b)', [
+    localLink('doc', 'README.md'), localLink('next', '../docs/file_name.md?q=1&b=2#top'), localLink('filter', '?q=a:b'),
+  ].join(' ')],
+  ['underscores inside words', 'foo_bar_baz A__B__C 日本語_例_文 _em_ __bold__', 'foo_bar_baz A__B__C 日本語_例_文 <em>em</em> <strong>bold</strong>'],
+  ['emphasis inside strong text', '**bold *italic* still** and **[a](README.md) ~~old~~**', '<strong>bold <em>italic</em> still</strong> and <strong><a href="README.md">a</a> <del>old</del></strong>'],
+  ['nested markers at a boundary', '***bold** still* and __bold _italic_ still__', '<em><strong>bold</strong> still</em> and <strong>bold <em>italic</em> still</strong>'],
   ['inline code stays literal', '`[Search](https://example.com/?a=1&b=2)`', '<code>[Search](https://example.com/?a=1&amp;b=2)</code>'],
   ['ordinary text formatting', 'A & B < C **bold** __strong__ *em* _italic_ ~~old~~ `a_b & c`', 'A &amp; B &lt; C <strong>bold</strong> <strong>strong</strong> <em>em</em> <em>italic</em> <del>old</del> <code>a_b &amp; c</code>'],
   ['autolink underscores', '<https://example.com/my_file_name>', anchor('https://example.com/my_file_name', 'https://example.com/my_file_name')],
@@ -61,6 +68,23 @@ for (const variant of variants) {
   for (const [name, markdown, expected] of cases) {
     test(`${variant}: ${name}`, () => assert.equal(context.inlineMarkdown(markdown), expected));
   }
+  test(`${variant}: unsafe schemes and network paths never become external links`, () => {
+    for (const url of ['//example.com', '/\\example.com', '\\/example.com', '\\\\example.com',
+      'javascript:alert(1)', 'DATA:text/plain,hello', 'file:///sample', 'ftp://example.com']) {
+      assert.equal(context.inlineMarkdown('[link](' + url + ')'), localLink('link', '#'), url);
+    }
+    assert.equal(context.inlineMarkdown('[web](HTTP://example.com)'), anchor('web', 'HTTP://example.com'));
+  });
+  test(`${variant}: heading IDs are unique even when a suffix is already taken`, () => {
+    const input = '# Hello\n## HELLO\n### hello\n# Hello-2\n# Hello\n\n[jump](#hello-2)';
+    for (const style of ['github', 'qiita']) {
+      const html = context.markdownToHtml(input, style);
+      assert.deepEqual([...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]),
+        ['hello', 'hello-2', 'hello-3', 'hello-2-2', 'hello-4']);
+      assert.ok(html.includes(localLink('jump', '#hello-2')));
+    }
+    assert.match(context.markdownToHtml('# Hello\n# Hello-2\n# Hello'), /id="hello-3"/);
+  });
   test(`${variant}: all preview styles keep the same destinations`, () => {
     const markdown = cases.slice(0, 7).map(([, text]) => text).join('\n\n');
     const expected = cases.slice(0, 7).map(([, , html]) => `<p>${html}</p>`).join('\n');

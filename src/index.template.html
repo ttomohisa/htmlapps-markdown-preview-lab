@@ -174,6 +174,9 @@
     .md > :first-child { margin-top:0 !important; }
     .md > :last-child { margin-bottom:0 !important; }
     .md h1,.md h2,.md h3,.md h4,.md h5,.md h6 { margin:1.6em 0 .65em; line-height:1.25; color:inherit; }
+    @media (min-width: 721px) {
+      .md :is(h1,h2,h3,h4,h5,h6) { scroll-margin-top:calc(var(--header-height) + 16px); }
+    }
     .md h1 { font-size:2em; } .md h2 { font-size:1.5em; } .md h3 { font-size:1.25em; }
     .md p { margin:0 0 1em; }
     .md a { color:#0969da; text-decoration:none; } .md a:hover { text-decoration:underline; }
@@ -265,7 +268,7 @@
     .compat-details[open] .compat-collapse-label { display:inline; }
     .compat-details[open] .compat-summary svg { transform:rotate(180deg); }
     .issues { border-top:1px solid var(--line); }
-    .issue-empty { padding:16px 0 8px; color:var(--muted); font-size:12px; }
+    .issue-empty, .issue-count { padding:16px 0 8px; color:var(--muted); font-size:12px; }
     .issue-row { width:100%; display:grid; grid-template-columns:24px 84px minmax(0,1fr) auto; align-items:start; gap:8px; padding:16px 0; border:0; border-bottom:1px solid #ecece8; background:transparent; text-align:left; cursor:pointer; }
     .issue-row:hover { background:#fafaf8; }
     .issue-icon { width:20px; height:20px; display:grid; place-items:center; margin-top:0; border-radius:50%; font-size:11px; font-weight:900; }
@@ -556,11 +559,11 @@
       </div>
     </div>
 
-    <section class="workspace mobile-editor" id="workspace" aria-label="Markdown editor workspace">
+    <section class="workspace mobile-editor" id="workspace" data-i18n-aria="editorWorkspace" aria-label="Markdown編集エリア">
       <div class="workspace-toolbar">
         <div class="button-row file-actions">
           <button class="button" id="openButton" type="button" data-i18n-title="open" data-i18n-aria="open" title="open" aria-label="open"><span class="icon-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M3 7v12"/></svg><span class="label-mobile-hide" data-i18n="open">開く</span></span></button>
-          <label class="filename-control"><span data-i18n="filename">ファイル名</span><span class="filename-box"><input class="filename-input" id="filenameInput" type="text" value="document" maxlength="120" autocomplete="off" spellcheck="false" aria-label="Output file name"><span class="filename-suffix">.md</span></span></label>
+          <label class="filename-control"><span data-i18n="filename">ファイル名</span><span class="filename-box"><input class="filename-input" id="filenameInput" type="text" value="document" maxlength="120" autocomplete="off" spellcheck="false" data-i18n-aria="outputFileName" aria-label="出力ファイル名"><span class="filename-suffix">.md</span></span></label>
           <button class="button" id="downloadButton" type="button" data-i18n-title="download" data-i18n-aria="download" title="download" aria-label="download"><span class="icon-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="label-mobile-hide" data-i18n="download">保存</span></span></button>
         </div>
         <div class="toolbar-divider"></div>
@@ -609,7 +612,7 @@
       <div class="editor-shell">
         <div class="editor-pane" id="editorPane">
           <div class="pane-head">
-            <div class="format-bar" aria-label="Formatting toolbar">
+            <div class="format-bar" role="group" data-i18n-aria="formatToolbar" aria-label="書式ツールバー">
               <button class="format-button" type="button" data-format="bold" data-i18n-title="boldShortcut" title="太字 (Ctrl/⌘+B)" aria-keyshortcuts="Control+b Meta+b" data-i18n-aria="boldShortcut" aria-label="太字 (Ctrl/⌘+B)">B</button>
               <button class="format-button" type="button" data-format="italic" data-i18n-title="italicShortcut" title="斜体 (Ctrl/⌘+I)" aria-keyshortcuts="Control+i Meta+i" data-i18n-aria="italicShortcut" aria-label="斜体 (Ctrl/⌘+I)"><i>I</i></button>
               <button class="format-button" type="button" data-format="heading" data-i18n-title="formatHeading" data-i18n-aria="formatHeading" title="見出し" aria-label="見出し">H</button>
@@ -653,7 +656,7 @@
             </div>
           </div>
           <button id="jumpToPreview" type="button" class="button preview-jump" data-i18n="jumpToPreview">プレビューに移動</button>
-          <textarea id="editor" spellcheck="false" aria-label="Markdown input"></textarea>
+          <textarea id="editor" spellcheck="false" data-i18n-aria="markdownInput" aria-label="Markdown入力欄"></textarea>
           <div class="drop-overlay" data-i18n="drop">Markdownファイルをドロップ</div>
         </div>
 
@@ -664,11 +667,11 @@
 
         <div class="preview-pane compare-pane">
           <div class="compare-cell">
-            <div class="pane-head"><select id="compareStyleA" aria-label="Comparison style A"><option value="github">GitHub</option><option value="qiita">Qiita</option><option value="zenn">Zenn</option><option value="standard">Standard</option><option value="minimal">Minimal</option><option value="print">Print</option><option value="custom">Custom CSS</option></select><span class="pane-meta">A</span></div>
+            <div class="pane-head"><select id="compareStyleA" data-i18n-aria="comparisonStyleA" aria-label="比較スタイル A"><option value="github">GitHub</option><option value="qiita">Qiita</option><option value="zenn">Zenn</option><option value="standard">Standard</option><option value="minimal">Minimal</option><option value="print">Print</option><option value="custom">Custom CSS</option></select><span class="pane-meta">A</span></div>
             <div class="preview-scroll" id="compareScrollA" role="region" tabindex="0" aria-label="比較プレビュー A" data-i18n-aria="comparisonPreviewA"><div class="preview-wrap"><article class="md theme-github" id="comparePreviewA"></article></div></div>
           </div>
           <div class="compare-cell">
-            <div class="pane-head"><select id="compareStyleB" aria-label="Comparison style B"><option value="qiita">Qiita</option><option value="github">GitHub</option><option value="zenn">Zenn</option><option value="standard">Standard</option><option value="minimal">Minimal</option><option value="print">Print</option><option value="custom">Custom CSS</option></select><span class="pane-meta">B</span></div>
+            <div class="pane-head"><select id="compareStyleB" data-i18n-aria="comparisonStyleB" aria-label="比較スタイル B"><option value="qiita">Qiita</option><option value="github">GitHub</option><option value="zenn">Zenn</option><option value="standard">Standard</option><option value="minimal">Minimal</option><option value="print">Print</option><option value="custom">Custom CSS</option></select><span class="pane-meta">B</span></div>
             <div class="preview-scroll" id="compareScrollB" role="region" tabindex="0" aria-label="比較プレビュー B" data-i18n-aria="comparisonPreviewB"><div class="preview-wrap"><article class="md theme-qiita" id="comparePreviewB"></article></div></div>
           </div>
         </div>
@@ -701,7 +704,7 @@
   </footer>
 
   <dialog id="helpDialog" data-bk-panel="help">
-    <div class="dialog-header"><h2 data-i18n="helpTitle">使い方と注意事項</h2><button class="dialog-close" type="button" data-close-dialog="helpDialog" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div>
+    <div class="dialog-header"><h2 data-i18n="helpTitle">使い方と注意事項</h2><button class="dialog-close" type="button" data-close-dialog="helpDialog" data-i18n-aria="closePanel" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div>
     <div class="dialog-body">
       <h3 data-i18n="helpBasicTitle">基本操作</h3>
       <p data-i18n="helpBasic">左側にMarkdownを書くと右側へ即時反映します。スタイルを切り替えると、GitHub / Qiita / Zenn 風の見え方を比較できます。内容はLocalStorageへ自動保存されます。</p>
@@ -753,21 +756,21 @@
   </dialog>
 
   <dialog id="expandedEditorDialog">
-    <div class="dialog-header expanded-editor-header"><h2 data-i18n="expandedEditorTitle">Markdownを大きく編集</h2><button class="dialog-close" type="button" data-close-dialog="expandedEditorDialog" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div>
-    <div class="expanded-editor-body"><textarea id="expandedEditor" spellcheck="false" aria-label="Expanded Markdown input"></textarea></div>
+    <div class="dialog-header expanded-editor-header"><h2 data-i18n="expandedEditorTitle">Markdownを大きく編集</h2><button class="dialog-close" type="button" data-close-dialog="expandedEditorDialog" data-i18n-aria="closePanel" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div>
+    <div class="expanded-editor-body"><textarea id="expandedEditor" spellcheck="false" data-i18n-aria="expandedMarkdownInput" aria-label="拡大表示のMarkdown入力欄"></textarea></div>
   </dialog>
 
   <dialog id="customCssDialog">
-    <div class="dialog-header"><h2>Custom CSS</h2><button class="dialog-close" type="button" data-close-dialog="customCssDialog" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div>
+    <div class="dialog-header"><h2>Custom CSS</h2><button class="dialog-close" type="button" data-close-dialog="customCssDialog" data-i18n-aria="closePanel" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div>
     <div class="dialog-body">
       <p data-i18n="customCssHelp">プレビュー用の <code>.md</code> を対象にCSSを書いてください。例: <code>.md h2 { color: #16624f; }</code></p>
-      <textarea class="custom-css-editor" id="customCssEditor" spellcheck="false" aria-label="Custom CSS"></textarea>
+      <textarea class="custom-css-editor" id="customCssEditor" spellcheck="false" data-i18n-aria="customCssInput" aria-label="カスタムCSS"></textarea>
       <div class="dialog-actions"><button class="button" id="resetCssButton" type="button" data-i18n="reset">リセット</button><button class="button primary" id="applyCssButton" type="button" data-i18n="apply">適用</button></div>
     </div>
   </dialog>
 
   <dialog id="cssResetDialog">
-    <div class="dialog-header"><h2 data-i18n="cssResetTitle">CSSをリセットしますか？</h2><button class="dialog-close" type="button" data-close-dialog="cssResetDialog" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div>
+    <div class="dialog-header"><h2 data-i18n="cssResetTitle">CSSをリセットしますか？</h2><button class="dialog-close" type="button" data-close-dialog="cssResetDialog" data-i18n-aria="closePanel" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div>
     <div class="dialog-body"><p data-i18n="cssResetMessage">適用済みのCSSと入力途中のCSSが消えます。Markdown本文はそのまま残ります。</p>
       <div class="dialog-actions"><button class="button" id="cancelResetCss" type="button" data-i18n="cancel">キャンセル</button><button class="button primary" id="confirmResetCss" type="button" data-i18n="reset">リセット</button></div>
     </div>
@@ -857,6 +860,11 @@ $$
 
     const I18N = {
       ja: {
+        outputFileName:'出力ファイル名', comparisonStyleA:'比較スタイル A',
+        comparisonStyleB:'比較スタイル B', markdownInput:'Markdown入力欄',
+        expandedMarkdownInput:'拡大表示のMarkdown入力欄', customCssInput:'カスタムCSS',
+        formatToolbar:'書式ツールバー', editorWorkspace:'Markdown編集エリア',
+        storageConflict:'保存済みの下書きが見つかりました。自動保存を停止しています。以前の下書きに戻すには、編集中の内容をファイルに保存してから再読み込みしてください。',
         compatMessageGithub:":::message はGitHub Markdownでは専用ブロックとして解釈されません。",
         compatMessageQiita:":::message はZenn固有寄りの記法です。Qiita投稿前に表現を確認してください。",
         compatMathGithub:"数式の表示は投稿先や文脈によって差が出るため、公開前の確認を推奨します。",
@@ -867,6 +875,7 @@ $$
         compatHtmlZenn:"HTMLはZenn Markdownとの互換性に注意してください。",
         compatRemoteImage:"外部画像はプライバシー優先のため、このHTMLでは読み込まずプレースホルダー表示します。",
         compatTaskList:"タスクリストの見え方はGitHubと完全には同じにならない場合があります。",
+        compatTruncated:'全{total}件中{shown}件を表示しています。残り{hidden}件もスコアに反映しています。',
         compatFenceGithub:"コードフェンスの言語指定に追加文字があります。ハイライト差分に注意してください。",
         compatFenceOther:"コードブロックの言語指定は投稿先ごとに解釈差があります。",
         compatFrontMatterGithub:"先頭のFront MatterはREADME表示では本文扱いになる場合があります。",
@@ -876,6 +885,11 @@ $$
         documentTools:'文書ツール', outlineTab:'見出し一覧', findTab:'検索・置換', closePanel:'閉じる', outlineEmpty:'見出しはありません。', findLabel:'検索する文字', replaceLabel:'置換する文字', replaceOne:'置換', replaceAll:'すべて置換', matchCase:'大文字・小文字を区別', findPrevious:'前へ', findNext:'次へ', findTooMany:'一致が多すぎます。検索条件を絞ってください。', replacedCount:'{count}件を置換しました', compatExpand:'詳細を見る', compatCollapse:'詳細を閉じる', undoAction:'元に戻す', redoAction:'やり直す', brandMeta:'GitHub / Qiita / Zenn の見え方を比較', pageTitle:'Markdown エディタ', pageDesc:'同じMarkdownを GitHub / Qiita / Zenn 風に切り替え、投稿先ごとの互換性も確認できます。', localOnly:'完全ローカル処理', mobileLocal:'完全ローカル処理', open:'開く', filename:'ファイル名', download:'保存', copy:'コピー', saved:'自動保存済み', saving:'保存中…', view:'表示', single:'通常', compare:'比較', style:'スタイル', sync:'スクロール同期', edit:'編集', preview:'プレビュー', approx:'近似プレビュー', drop:'Markdownファイルをドロップ', compatTitle:'投稿先の互換性チェック', compatDesc:'記法を簡易解析して、移植時に確認したい箇所を表示します。', heuristic:'※ スコアは独自ルールによる目安です。各サービスの公式レンダラーと完全一致するものではありません。', footer:'Markdownの編集はブラウザー内で完結', helpTitle:'使い方と注意事項', helpBasicTitle:'基本操作', helpBasic:'左側にMarkdownを書くと右側へ即時反映します。スタイルを切り替えると、GitHub / Qiita / Zenn 風の見え方を比較できます。内容はLocalStorageへ自動保存されます。', taskLabel:'タスク', helpDraftTabs:'入力直後の変更も、タブを離れるときに保存します。編集していないタブを閉じても、別のタブで保存した内容は上書きしません。', helpCompareTitle:'比較モード', helpCompare:'「比較」を選ぶと、右側に2種類のプレビューを同時表示します。スマホでは下の「比較」タブから2プレビューを上下に確認できます。', helpCompatTitle:'互換性チェック', helpCompat:'GFM固有記法、Zennメッセージ、数式、HTMLなどを検出して注意点を表示します。判定は補助機能であり、各サービスの公式仕様を完全再現するものではありません。', helpPrivacyTitle:'プライバシー / オフライン', helpPrivacy:'外部ライブラリやCDNを使わず、このHTMLだけで動作します。CSPで外部通信を禁止しているため、Markdown内の外部画像は実画像を読み込まずプレースホルダーとして表示します。', helpSyntaxTitle:'主な対応記法', helpSyntaxItem1:'見出し、太字、斜体、取り消し線、リンク、引用', helpSyntaxItem2:'順序付き/なしリスト、タスクリスト、テーブル', helpSyntaxItem3:'インラインコード、コードフェンス', helpSyntaxItem4:'簡易数式ブロック、Zenn風 message ブロック', customCssHelp:'プレビュー用の .md を対象にCSSを書いてください。例: .md h2 { color: #16624f; }', reset:'リセット', apply:'適用', noIssues:'目立った互換性上の注意点はありません。', copied:'Markdownをコピーしました', copyFailed:'コピーできませんでした', downloaded:'Markdownファイルを保存しました', opened:'ファイルを読み込みました', invalidFile:'Markdown / テキストファイルを選んでください', cssApplied:'Custom CSSを適用しました', cssReset:'Custom CSSをリセットしました', cssResetFailed:'保存できなかったためCSSは変更していません', cssResetTitle:'CSSをリセットしますか？', cssResetMessage:'適用済みのCSSと入力途中のCSSが消えます。Markdown本文はそのまま残ります。', cancel:'キャンセル', fileTooLarge:'ファイルは5 MB以下にしてください', fileReadFailed:'ファイルを読み込めませんでした', fileReadCancelled:'読み込み中に編集されたため、ファイルの反映を取りやめました', downloadStarted:'Markdownのダウンロードを開始しました', downloadFailed:'ダウンロードを開始できませんでした', line:'行', chars:'文字', lines:'行', warning:'注意', info:'情報', sampleViewing:'サンプル表示中', newDocument:'新規作成', newDocumentReady:'空のドキュメントを作成しました', notSaved:'未保存', storageReadError:'自動保存のデータを読み込めません。Markdownをファイルとして保存してください。', storageCorrupt:'以前の自動保存データを読み込めないため、上書きを防いでいます。現在のMarkdownをファイル保存してから再開してください。', storageWriteError:'自動保存に失敗しました。Markdownをファイルとして保存してください。', retrySave:'再試行', overwriteSavedData:'保存データを上書き', confirmOverwriteSavedData:'以前の保存データを上書きします。必要なMarkdownを先にファイルへ保存しましたか？', expandEditor:'入力欄を拡大', expandedEditorTitle:'Markdownを大きく編集'
       },
       en: {
+        outputFileName:'Output file name', comparisonStyleA:'Comparison style A',
+        comparisonStyleB:'Comparison style B', markdownInput:'Markdown input',
+        expandedMarkdownInput:'Expanded Markdown input', customCssInput:'Custom CSS',
+        formatToolbar:'Formatting toolbar', editorWorkspace:'Markdown editor workspace',
+        storageConflict:'A saved draft was found. Autosave is paused. To restore the saved draft, download your edits and reload the page.',
         compatMessageGithub:"GitHub Markdown does not interpret :::message as a dedicated block.",
         compatMessageQiita:":::message is Zenn-style syntax. Check its appearance before publishing on Qiita.",
         compatMathGithub:"Math rendering varies by platform and context. Check it before publishing.",
@@ -886,6 +900,7 @@ $$
         compatHtmlZenn:"Check HTML compatibility with Zenn Markdown.",
         compatRemoteImage:"For privacy, this app shows remote images as placeholders without loading them.",
         compatTaskList:"Task lists may look different from GitHub’s rendering.",
+        compatTruncated:'Showing {shown} of {total} findings. Scores include the remaining {hidden}.',
         compatFenceGithub:"The code fence has extra language metadata. Syntax highlighting may differ.",
         compatFenceOther:"Code block language metadata is interpreted differently by each platform.",
         compatFrontMatterGithub:"Leading Front Matter may appear as body text in a README.",
@@ -909,6 +924,7 @@ $$
       helpDialog: document.getElementById('helpDialog'), customCssDialog: document.getElementById('customCssDialog'), customCssEditor: document.getElementById('customCssEditor'), customCssStyle: document.getElementById('customCssStyle'), cssResetDialog: document.getElementById('cssResetDialog'), cancelResetCss: document.getElementById('cancelResetCss')
     };
 
+    const appIds = new Set(Array.from(document.querySelectorAll('[id]'), el => el.id));
     let state = { lang:'ja', style:'github', mode:'single', mobileView:'editor', compareA:'github', compareB:'qiita', customCss:'', syncScroll:true, samplePristine:true, outputFilename:'document' };
     let history = [], historyIndex = -1, historyTimer = null, saveTimer = null, toastTimer = null;
     let initializing = true, storageBlocked = '', saveError = false;
@@ -918,7 +934,14 @@ $$
     function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ja[key] || key; }
     function showToast(message) { clearTimeout(toastTimer); els.toast.textContent = message; els.toast.classList.add('show'); toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1800); }
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function safeUrl(url) { try { const s=String(url).trim(); if (/^(https?:|mailto:|#|\/)/i.test(s)) return s; return '#'; } catch { return '#'; } }
+    const externalUrl = /^(?:https?:|mailto:)/i;
+    function safeUrl(url) {
+      const value=String(url).trim();
+      // Browsers can treat a backslash as a slash when resolving a network path.
+      if (!value || /[\x00-\x1f\x7f]/.test(value) || value.startsWith('\\') || /^\/[\\/]/.test(value)) return '#';
+      if (/^[a-z][a-z\d+.-]*:/i.test(value) && !externalUrl.test(value)) return '#';
+      return value;
+    }
     function slugify(s) { return s.toLowerCase().replace(/<[^>]*>/g,'').replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'-').slice(0,80); }
 
     // Share code boundaries between the preview renderer and compatibility scan.
@@ -955,30 +978,41 @@ $$
       return out+value.slice(offset);
     }
 
-    function inlineMarkdown(text) {
+    function inlineMarkdown(text, idFor = id => id) {
       const code = [], markup = [], escaped = [];
+      const restoreEscapes = (value, encode = ch => ch) => value.replace(/\u0000ESC(\d+)\u0000/g, (_, i) => encode(escaped[i]));
       const restoreMarkup = value => value.replace(/\u0000MARKUP(\d+)\u0000/g, (_, i) => markup[Number(i)] || '');
       // Resolve earlier fragments (such as an image inside a link label) before storing an outer one.
       const protect = html => { markup.push(restoreMarkup(html)); return `\u0000MARKUP${markup.length-1}\u0000`; };
+      const link = (url, label) => {
+        let href = safeUrl(restoreEscapes(url));
+        if (href.startsWith('#') && href.length > 1) href = '#' + idFor(href.slice(1));
+        const attributes = externalUrl.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return protect(`<a href="${escapeHtml(href)}"${attributes}>${label}</a>`);
+      };
       const formatText = value => {
         let s = escapeHtml(value);
-        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/__([^_]+)__/g, '<strong>$1</strong>');
+        // Allow paired single markers inside strong text, then format them as emphasis.
+        // Underscore runs inside words (including non-Latin words) stay literal.
+        s = s.replace(/\*\*((?:[^*]|\*[^*\n]+\*)+)\*\*/g, '<strong>$1</strong>')
+          .replace(/(^|[^\p{L}\p{M}\p{N}_])__((?:[^_]|_[^_\n]+_)+)__(?![\p{L}\p{M}\p{N}_])/gu, '$1<strong>$2</strong>');
         s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-        return s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>').replace(/(^|[^_])_([^_\n]+)_/g, '$1<em>$2</em>');
+        return s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+          .replace(/(^|[^\p{L}\p{M}\p{N}_])_([^_\n]+)_(?![\p{L}\p{M}\p{N}_])/gu, '$1<em>$2</em>');
       };
-      let s = String(text).replace(/\\([\\\x60*_{}\[\]()#+\-.!|>])/g, (_, ch) => {
-        escaped.push(escapeHtml(ch));
+      let s = String(text).replace(/\0/g, '\uFFFD').replace(/\\([\\\x60*_{}\[\]()#+\-.!|>])/g, (_, ch) => {
+        escaped.push(ch);
         return '\u0000ESC'+(escaped.length-1)+'\u0000';
       });
       s = replaceInlineCode(s, c => { code.push(`<code>${escapeHtml(c.replace(/\n/g,' '))}</code>`); return `\u0000CODE${code.length-1}\u0000`; });
       // Parse raw destinations, escape them once, and keep generated HTML out of text formatting.
       s = s.replace(/!\[([^\]]*)\]\(((?:[^()\s]|\([^()]*\))+)(?:\s+"[^"]*")?\)/g, (_, alt, url) => protect(`<span class="image-placeholder" title="${escapeHtml(url)}">▧ <span>${formatText(alt || 'image')} · ${escapeHtml(url)}</span></span>`));
-      s = s.replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()]*\))+)(?:\s+"[^"]*")?\)/g, (_, label, url) => protect(`<a href="${escapeHtml(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${formatText(label)}</a>`));
-      s = s.replace(/<(https?:\/\/[^&<>\s]+)>/g, (_, url) => protect(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>`));
+      s = s.replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()]*\))+)(?:\s+"[^"]*")?\)/g, (_, label, url) => link(url, formatText(label)));
+      s = s.replace(/<(https?:\/\/[^<>\s]+)>/gi, (_, url) => link(url, escapeHtml(url)));
       s = formatText(s);
       s = restoreMarkup(s);
       s = s.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => code[Number(i)] || '');
-      return s.replace(/\u0000ESC(\d+)\u0000/g, (_, i) => escaped[Number(i)] || '');
+      return restoreEscapes(s, escapeHtml);
     }
 
     function splitTableRow(line) {
@@ -1005,6 +1039,12 @@ $$
     function frontMatterEnd(lines) {
       return /^---\s*$/.test(lines[0]||'') ? lines.findIndex((line,i)=>i>0 && /^---\s*$/.test(line)) : -1;
     }
+    function atxHeading(line) {
+      const match=line.match(/^ {0,3}(#{1,6})[ \t]+(.+)$/);
+      if(!match)return null;
+      const text=match[2].trimEnd().replace(/[ \t]#+$/,'').trim();
+      return text ? {level:match[1].length,text} : null;
+    }
     function extractHeadings(markdown) {
       const lines=String(markdown).split('\n');
       const normalized=lines.map(line=>line.replace(/\r$/,''));
@@ -1028,11 +1068,8 @@ $$
           if(/^\s*:::\s*$/.test(line))inMessage=false;
           offset=nextOffset; continue;
         }
-        const match=line.match(/^(#{1,6})[ \t]+(.+?)\s*$/);
-        if(match && headings.length<500) {
-          const label=match[2].replace(/[ \t]+#+[ \t]*$/,'').trim();
-          if(label)headings.push({level:match[1].length,text:label,line:i+1,start:offset});
-        }
+        const heading=atxHeading(line);
+        if(heading && headings.length<500) headings.push({...heading,line:i+1,start:offset});
         offset=nextOffset;
       }
       return headings;
@@ -1040,15 +1077,29 @@ $$
 
     function continuesParagraph(lines, i) {
       const line=lines[i];
-      return !/^\s*$/.test(line) && !/^(#{1,6})\s+/.test(line) && !codeFenceStart(line) && !/^\s*>/.test(line) && !/^\s*([-+*]|\d+[.)])\s+/.test(line) && !/^\s*\$\$\s*$/.test(line) && !/^\s*:::message/.test(line) && !(i+1<lines.length && /\|/.test(line) && /^\s*\|?\s*:?-{3,}:?/.test(lines[i+1]));
+      return !/^\s*$/.test(line) && !atxHeading(line) && !codeFenceStart(line) && !/^\s*>/.test(line) && !/^\s*([-+*]|\d+[.)])\s+/.test(line) && !/^\s*\$\$\s*$/.test(line) && !/^\s*:::message/.test(line) && !(i+1<lines.length && /\|/.test(line) && /^\s*\|?\s*:?-{3,}:?/.test(lines[i+1]));
     }
 
-    function markdownToHtml(md, platform='standard', scan=null) {
+    function markdownToHtml(md, platform='standard', scan=null, idFor = id => id) {
       const lines = md.replace(/\r\n?/g,'\n').split('\n');
       let out = [], i=0;
+      const inline = value => inlineMarkdown(value, idFor);
+      const headingCounts = new Map();
+      const headingId = text => {
+        const base = slugify(text) || 'section';
+        let count = headingCounts.get(base) || 0, id;
+        do {
+          count++;
+          id = count===1 ? base : base+'-'+count;
+        } while (headingCounts.has(id));
+        // Reserve generated IDs too, since a later heading may literally be "Hello-2".
+        headingCounts.set(id, 1);
+        headingCounts.set(base, count);
+        return idFor(id);
+      };
       const isBlank = l => /^\s*$/.test(l);
       const maskCode = value => replaceInlineCode(value,(_,span)=>span.replace(/[^\n]/g,' '));
-      const inspect = (value,index,inline=true) => { if(scan) scan(inline ? maskCode(value) : value,index); };
+      const inspect = (value,index,kind) => { if(scan) scan(kind==='block' ? value : maskCode(value),index,kind); };
       const inspectTable = (line,index) => { if(scan) scan(splitTableRow(line).map(maskCode).join(' | '),index); };
       while (i < lines.length) {
         let line = lines[i];
@@ -1063,29 +1114,33 @@ $$
           out.push(`<pre>${lang?`<span class="code-lang">${escapeHtml(lang)}</span>`:''}<code>${escapeHtml(code.join('\n'))}</code></pre>`); continue;
         }
         if (/^\s*\$\$\s*$/.test(line)) {
-          inspect(line,i,false);
+          inspect(line,i,'block');
           const math=[]; i++; while (i<lines.length && !/^\s*\$\$\s*$/.test(lines[i])) { math.push(lines[i]); i++; }
-          if(i<lines.length) { inspect(lines[i],i,false); i++; }
+          if(i<lines.length) { inspect(lines[i],i,'block'); i++; }
           out.push(`<div class="math-block">${escapeHtml(math.join(' '))}</div>`); continue;
         }
         let msg=line.match(/^\s*:::message(?:\s+(alert))?\s*$/);
         if (msg) {
-          inspect(line,i,false);
+          inspect(line,i,'block');
           const body=[]; i++; while(i<lines.length && !/^\s*:::\s*$/.test(lines[i])) { inspect(lines[i],i); body.push(lines[i]); i++; } if(i<lines.length)i++;
-          out.push(`<div class="message-box${msg[1]?' alert':''}">${body.map(inlineMarkdown).join('<br>')}</div>`); continue;
+          out.push(`<div class="message-box${msg[1]?' alert':''}">${body.map(inline).join('<br>')}</div>`); continue;
         }
-        let h=line.match(/^(#{1,6})\s+(.+)$/);
-        if (h) { inspect(line,i); const n=h[1].length, content=inlineMarkdown(h[2].replace(/\s+#+\s*$/,'')); out.push(`<h${n} id="${slugify(h[2])}">${content}</h${n}>`); i++; continue; }
+        const h=atxHeading(line);
+        if (h) {
+          inspect(line,i);
+          out.push(`<h${h.level} id="${headingId(h.text)}">${inline(h.text)}</h${h.level}>`);
+          i++; continue;
+        }
         if (/^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
         if (/^\s*>/.test(line)) {
           const q=[]; while(i<lines.length && /^\s*>/.test(lines[i])) { inspect(lines[i],i); q.push(lines[i].replace(/^\s*>\s?/,'')); i++; }
-          out.push(`<blockquote>${q.map(x=>`<p>${inlineMarkdown(x)}</p>`).join('')}</blockquote>`); continue;
+          out.push(`<blockquote>${q.map(x=>`<p>${inline(x)}</p>`).join('')}</blockquote>`); continue;
         }
         if (i+1<lines.length && /\|/.test(line) && /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i+1])) {
           inspectTable(line,i);
           const head=splitTableRow(line), aligns=splitTableRow(lines[i+1]).map(c => c.startsWith(':')&&c.endsWith(':')?'center':c.endsWith(':')?'right':c.startsWith(':')?'left':''); i+=2;
           const rows=[]; while(i<lines.length && /\|/.test(lines[i]) && !isBlank(lines[i])) { inspectTable(lines[i],i); rows.push(splitTableRow(lines[i])); i++; }
-          out.push('<table><thead><tr>'+head.map((c,k)=>`<th${aligns[k]?` style="text-align:${aligns[k]}"`:''}>${inlineMarkdown(c)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+head.map((_,k)=>`<td${aligns[k]?` style="text-align:${aligns[k]}"`:''}>${inlineMarkdown(r[k]||'')}</td>`).join('')+'</tr>').join('')+'</tbody></table>'); continue;
+          out.push('<table><thead><tr>'+head.map((c,k)=>`<th${aligns[k]?` style="text-align:${aligns[k]}"`:''}>${inline(c)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+head.map((_,k)=>`<td${aligns[k]?` style="text-align:${aligns[k]}"`:''}>${inline(r[k]||'')}</td>`).join('')+'</tr>').join('')+'</tbody></table>'); continue;
         }
         let listMatch=line.match(/^(\s*)([-+*]|\d+[.)])\s+(.+)$/);
         if (listMatch) {
@@ -1093,8 +1148,9 @@ $$
           while(i<lines.length) {
             const m=lines[i].match(/^(\s*)([-+*]|\d+[.)])\s+(.+)$/);
             if(!m)break;
-            inspect(lines[i],i);
-            tokens.push({indent:m[1].length,ordered:/^\d/.test(m[2]),body:m[3]});
+            const task=m[3].match(/^\[([ xX])\](?:\s+|$)(.*)$/);
+            inspect(lines[i],i,task?'task':'list');
+            tokens.push({indent:m[1].length,ordered:/^\d/.test(m[2]),body:m[3],task});
             i++;
           }
           let index=0;
@@ -1109,8 +1165,8 @@ $$
                 else children.push('<li>'+nested+'</li>');
                 continue;
               }
-              const task=tok.body.match(/^\[([ xX])\]\s+(.*)$/);
-              children.push(task?'<li class="task"><input type="checkbox" aria-label="'+escapeHtml(task[2].trim()||t('taskLabel'))+'" disabled '+(task[1].toLowerCase()==='x'?'checked':'')+'>'+inlineMarkdown(task[2])+'</li>':'<li>'+inlineMarkdown(tok.body)+'</li>');
+              const task=tok.task;
+              children.push(task?'<li class="task"><input type="checkbox" aria-label="'+escapeHtml(task[2].trim()||t('taskLabel'))+'" disabled '+(task[1].toLowerCase()==='x'?'checked':'')+'>'+inline(task[2])+'</li>':'<li>'+inline(tok.body)+'</li>');
               index++;
             }
             return '<'+tag+'>'+children.join('')+'</'+tag+'>';
@@ -1118,11 +1174,11 @@ $$
           while(index<tokens.length)out.push(listAt(tokens[index].indent,tokens[index].ordered));
           continue;
         }
-        if (/^\s*</.test(line)) { inspect(line,i,false); out.push(`<p class="raw-html">${escapeHtml(line)}</p>`); i++; continue; }
+        if (/^\s*</.test(line) && !/^\s*<https?:\/\/[^<>\s]+>/i.test(line)) { inspect(line,i,'block'); out.push(`<p class="raw-html">${escapeHtml(line)}</p>`); i++; continue; }
         const paragraphStart=i, para=[line]; i++;
         while(i<lines.length && continuesParagraph(lines,i)) { para.push(lines[i]); i++; }
         inspect(para.join('\n'),paragraphStart);
-        out.push(`<p>${inlineMarkdown(para.join('\n')).replace(/\n/g,'<br>')}</p>`);
+        out.push(`<p>${inline(para.join('\n')).replace(/\n/g,'<br>')}</p>`);
       }
       return out.join('\n');
     }
@@ -1138,9 +1194,11 @@ $$
         scheduleSave();
         return;
       }
-      const html=markdownToHtml(md,state.style);
+      // All three previews coexist in the DOM. Keep each fragment in its own pane.
+      const html=markdownToHtml(md,state.style,null,id=>appIds.has(id)?'mdHeading-'+id:id);
       els.singlePreview.innerHTML=html; applyTheme(els.singlePreview,state.style); els.singlePreviewTitle.textContent=(state.style==='custom'?'Custom CSS':capitalize(state.style))+' Preview';
-      const htmlA=markdownToHtml(md,state.compareA), htmlB=markdownToHtml(md,state.compareB);
+      const htmlA=markdownToHtml(md,state.compareA,null,id=>'previewA-'+id);
+      const htmlB=markdownToHtml(md,state.compareB,null,id=>'previewB-'+id);
       els.compareA.innerHTML=htmlA; els.compareB.innerHTML=htmlB; applyTheme(els.compareA,state.compareA); applyTheme(els.compareB,state.compareB);
       const lines=md ? md.split(/\r?\n/).length : 0; els.editorStats.textContent=`${md.length} ${t('chars')} · ${lines} ${t('lines')}`;
       updateSampleStateUI();
@@ -1167,9 +1225,9 @@ $$
           const n=idx+1;
           if (/^\s*:::message(?:\s+alert)?\s*$/.test(line)) { add('github','warn',t('compatMessageGithub'),n,12); add('qiita','warn',t('compatMessageQiita'),n,8); }
           if (/^\s*\$\$\s*$/.test(line)) { add('github','info',t('compatMathGithub'),n,4); add('qiita','info',t('compatMathQiita'),n,3); add('zenn','info',t('compatMathZenn'),n,2); }
-          if (/^\s*</.test(line) && /<\/?[A-Za-z][^>]*>/.test(line)) { add('github','info',t('compatHtmlGithub'),n,5); add('qiita','info',t('compatHtmlQiita'),n,5); add('zenn','warn',t('compatHtmlZenn'),n,8); }
+          if (/<\/?[A-Za-z][\w-]*(?:\s[^<>]*)?\/?>/.test(line)) { add('github','info',t('compatHtmlGithub'),n,5); add('qiita','info',t('compatHtmlQiita'),n,5); add('zenn','warn',t('compatHtmlZenn'),n,8); }
           if (/!\[[^\]]*\]\(https?:\/\//i.test(line)) { issues.push({platform:'local',severity:'info',message:t('compatRemoteImage'),line:n}); }
-          if (/^\s*- \[[ xX]\]/.test(line)) { add('qiita','info',t('compatTaskList'),n,2); add('zenn','info',t('compatTaskList'),n,2); }
+          if (kind==='task') { add('qiita','info',t('compatTaskList'),n,2); add('zenn','info',t('compatTaskList'),n,2); }
         });
       });
       if (frontMatterEnd(lines)>=0) { add('github','info',t('compatFrontMatterGithub'),1,3); add('qiita','info',t('compatFrontMatterQiita'),1,3); }
@@ -1180,14 +1238,19 @@ $$
       const {issues,scores}=analyzeCompatibility(md);
       ['github','qiita','zenn'].forEach(p=>{ const cap=capitalize(p), value=scores[p]; document.getElementById('score'+cap).textContent=value+'%'; document.getElementById('fill'+cap).style.width=value+'%'; });
       if (!issues.length) { els.issues.innerHTML=`<div class="issue-empty">✓ ${escapeHtml(t('noIssues'))}</div>`; return; }
-      els.issues.innerHTML=issues.slice(0,24).map((x,i)=>`<button class="issue-row" type="button" data-issue-index="${i}" data-line="${x.line}"><span class="issue-icon ${x.severity}">${x.severity==='warn'?'!':'i'}</span><span class="issue-platform">${x.platform==='local'?'Local':capitalize(x.platform)}</span><span class="issue-message">${escapeHtml(x.message)}</span><span class="issue-line">${t('line')} ${x.line}</span></button>`).join('');
+      const shown=issues.slice(0,24);
+      const hidden=issues.length-shown.length;
+      const count=t('compatTruncated').replace('{total}',issues.length).replace('{shown}',shown.length).replace('{hidden}',hidden);
+      const note=hidden ? `<div class="issue-count">${escapeHtml(count)}</div>` : '';
+      els.issues.innerHTML=note+shown.map((x,i)=>`<button class="issue-row" type="button" data-issue-index="${i}" data-line="${x.line}"><span class="issue-icon ${x.severity}">${x.severity==='warn'?'!':'i'}</span><span class="issue-platform">${x.platform==='local'?'Local':capitalize(x.platform)}</span><span class="issue-message">${escapeHtml(x.message)}</span><span class="issue-line">${t('line')} ${x.line}</span></button>`).join('');
     }
 
     function updateStorageNotice() {
       const blocked=!!storageBlocked;
       const visible=blocked||saveError;
       els.saveNotice.hidden=!visible;
-      els.saveNoticeMessage.textContent=blocked ? t(storageBlocked==='read'?'storageReadError':'storageCorrupt') : t('storageWriteError');
+      const messages={read:'storageReadError',corrupt:'storageCorrupt',conflict:'storageConflict'};
+      els.saveNoticeMessage.textContent=t(messages[storageBlocked] || 'storageWriteError');
       els.retrySaveButton.textContent=blocked&&storageBlocked!=='read' ? t('overwriteSavedData') : t('retrySave');
       els.saveStatus.textContent=visible?t('notSaved'):t('saved');
     }
@@ -1212,14 +1275,23 @@ $$
         return false;
       }
     }
+    function hasDraftEdits() {
+      // Switching languages translates the pristine sample without editing the draft.
+      return !state.samplePristine || filenameRevision>0 || !!(state.customCss || customCssDraft);
+    }
     function loadState() {
       let raw;
       try { raw=localStorage.getItem(STORAGE_KEY); }
       catch { storageBlocked='read'; return false; }
+      storageBlocked='';
       if(raw===null)return false;
       try {
         const saved=JSON.parse(raw);
         if(!saved||typeof saved!=='object'||Array.isArray(saved)||typeof saved.markdown!=='string') throw Error('Invalid saved draft');
+        if(!initializing && hasDraftEdits()) {
+          storageBlocked='conflict';
+          return false;
+        }
         if(typeof saved.samplePristine!=='boolean') saved.samplePristine=saved.markdown===defaultMarkdown||saved.markdown===defaultMarkdownEn;
         const styles=['github','qiita','zenn','standard','minimal','print','custom'];
         const safe={markdown:saved.markdown};
@@ -1239,10 +1311,11 @@ $$
     }
     function retryStorage() {
       if(storageBlocked==='read') {
-        try {
-          const raw=localStorage.getItem(STORAGE_KEY);
-          storageBlocked=raw===null?'':'corrupt';
-        } catch { updateStorageNotice(); return; }
+        if(loadState()) {
+          fileRequestId++; // Ignore imports that started before recovery.
+          initializeEditor(true);
+          return;
+        }
         if(storageBlocked) { updateStorageNotice(); return; }
       } else if(storageBlocked) {
         if(!window.confirm(t('confirmOverwriteSavedData')))return;
@@ -1697,25 +1770,29 @@ $$
     window.addEventListener('pagehide',flushPendingSave);
     window.addEventListener('beforeunload',event=>{
       flushPendingSave();
-      if (saveError) {
+      if (saveError || (storageBlocked && hasDraftEdits())) {
         event.preventDefault();
         event.returnValue=true;
       }
     });
 
-    const hadSavedState=loadState();
-    els.editor.value=hadSavedState ? state.markdown : defaultMarkdown;
-    if(!hadSavedState)state.samplePristine=true;
-    if(state.samplePristine&&state.lang==='en'&&els.editor.value===defaultMarkdown)els.editor.value=defaultMarkdownEn;
-    state.outputFilename=String(state.outputFilename||'document').replace(/\.(?:md|markdown|mdown|mkd)$/i,'')||'document';
-    els.filenameInput.value=state.outputFilename;
-    els.compareStyleA.value=state.compareA; els.compareStyleB.value=state.compareB;
-    els.syncScroll.checked=state.syncScroll!==false;
-    els.customCssStyle.textContent=state.customCss||''; customCssDraft=state.customCss||''; els.customCssEditor.value=customCssDraft;
-    setMode(state.mode); setMobileView(state.mobileView); setLanguage(state.lang); setStyle(state.style);
-    history=[els.editor.value]; historyIndex=0; render();
-    initializing=false; updateStorageNotice();
-    if(!hadSavedState&&!storageBlocked)els.saveStatus.textContent=t('notSaved');
+    function initializeEditor(hadSavedState) {
+      // Startup and read recovery must both populate the UI without scheduling a write.
+      initializing=true;
+      els.editor.value=hadSavedState ? state.markdown : defaultMarkdown;
+      if(!hadSavedState)state.samplePristine=true;
+      if(state.samplePristine&&state.lang==='en'&&els.editor.value===defaultMarkdown)els.editor.value=defaultMarkdownEn;
+      state.outputFilename=String(state.outputFilename||'document').replace(/\.(?:md|markdown|mdown|mkd)$/i,'')||'document';
+      els.filenameInput.value=state.outputFilename;
+      els.compareStyleA.value=state.compareA; els.compareStyleB.value=state.compareB;
+      els.syncScroll.checked=state.syncScroll!==false;
+      els.customCssStyle.textContent=state.customCss||''; customCssDraft=state.customCss||''; els.customCssEditor.value=customCssDraft;
+      setMode(state.mode); setMobileView(state.mobileView); setLanguage(state.lang); setStyle(state.style);
+      history=[els.editor.value]; historyIndex=0;
+      initializing=false; updateStorageNotice();
+      if(!hadSavedState&&!storageBlocked)els.saveStatus.textContent=t('notSaved');
+    }
+    initializeEditor(loadState());
   })();
   </script>
   <script data-bk-info-actions>
