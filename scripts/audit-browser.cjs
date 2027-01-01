@@ -267,6 +267,25 @@ async function main() {
         assert.equal(readBack,payload,'downloaded Markdown exactly matches editor source');
         assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('markdown-preview-lab:v1')).markdown),payload,'local draft is saved without mutation');
 
+        // All three previews share a document. A fragment must scroll the pane it came from.
+        await page.locator('#syncScroll').uncheck();
+        const jump = '# Editor\n\n[Jump](#editor-2)\n\n' + 'line\n\n'.repeat(40) + '   ## Editor\n\n' + 'tail\n\n'.repeat(30);
+        await page.locator('#editor').fill(jump);
+        await page.locator('[data-mode="compare"]').click();
+        assert.ok(await page.evaluate(()=>{
+          const ids=Array.from(document.querySelectorAll('[id]'), node=>node.id);
+          return new Set(ids).size===ids.length;
+        }), 'headings do not collide with controls or other panes');
+        await page.locator('#comparePreviewB a').click();
+        await page.locator('#comparePreviewB h2:target').waitFor({timeout:3000});
+        assert.ok(await page.locator('#compareScrollB').evaluate(el=>el.scrollTop>0));
+        assert.equal(await page.locator('#compareScrollA').evaluate(el=>el.scrollTop),0);
+        assert.ok(await page.locator('#comparePreviewB h2').evaluate(el=>
+          parseFloat(getComputedStyle(el).scrollMarginTop)>=document.querySelector('.app-header').offsetHeight
+        ), 'the sticky header leaves room for the jump destination');
+        assert.equal(context.pages().length,1,'in-page links stay in the current tab');
+        assert.equal(await page.locator('#editor').inputValue(),jump);
+
         assert.deepEqual(errors,[],'runtime errors');
         assert.deepEqual(requests,[],'unexpected external requests');
         console.log('PASS '+file+' language, compare, import Undo, CSS reset, corrupt storage, no requests');

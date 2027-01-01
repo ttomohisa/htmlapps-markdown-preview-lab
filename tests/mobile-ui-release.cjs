@@ -111,3 +111,21 @@ test('release workflow publishes a single validated SemVer after a main push',()
   assert.match(yaml,/cancel-in-progress: false/);
   assert.doesNotMatch(yaml,/pull_request:/);
 });
+
+test('the changelog records the release of v1.1.0',()=>{
+  const changelog=fs.readFileSync(path.join(root,'CHANGELOG.md'),'utf8');
+  assert.match(changelog,/^## 1\.1\.0 - 2026-11-21$/m);
+});
+
+test('the Japanese release instructions derive the tag from the configured version',()=>{
+  const instructions=fs.readFileSync(path.join(root,'README.ja.md'),'utf8').split('### マージ後のリリース')[1].split('\n#')[0];
+  assert.match(instructions,/`app\.config\.json`.*`version`.*`v<version>`/);
+  assert.doesNotMatch(instructions,/\d+\.\d+\.\d+/);
+});
+
+test('repository success is reported only after the last test passes',()=>{
+  const check=fs.readFileSync(path.join(root,'scripts/check-repository.ps1'),'utf8');
+  const success='[OK] Repository check passed.';
+  assert.equal(check.split(success).length,2);
+  assert.ok(check.indexOf(success)>check.lastIndexOf('$LASTEXITCODE'));
+});

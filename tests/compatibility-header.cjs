@@ -52,6 +52,51 @@ for (const variant of variants) {
     h.context.runCompatibility('```text\n<ignored>\n```\n\n<div>actual</div>');
     assert.equal((h.byId('issues').innerHTML.match(/data-line="5"/g) || []).length, 3);
   });
+  test(`${variant}: standalone autolinks render like inline links without HTML warnings`, () => {
+    const h = harness(source);
+    for (const url of ['https://example.com', 'http://example.com/a_b?q=one&lang=ja']) {
+      const escaped = url.replace('&', '&amp;');
+      const anchor = `<a href="${escaped}" target="_blank" rel="noopener noreferrer">${escaped}</a>`;
+      const md = `<${url}>\n\nsee <${url}> now`;
+      assert.equal(h.context.markdownToHtml(md), `<p>${anchor}</p>\n<p>see ${anchor} now</p>`);
+      assert.deepEqual(h.scan(md), { issues: [], scores: { github: 100, qiita: 100, zenn: 100 } });
+    }
+  });
+  test(`${variant}: inline HTML is escaped and reported once per line outside code`, () => {
+    const h = harness(source);
+    const md = '`<i>code</i>`\nhello <b>x</b> <br/>\n\n~~~html\n<p>code</p>\n~~~\n<https://example.com> <i>real</i>';
+    const result = h.scan(md);
+    assert.deepEqual(result.issues.map(x => x.line), [2, 2, 2, 7, 7, 7]);
+    assert.deepEqual(result.scores, { github: 90, qiita: 90, zenn: 84 });
+    assert.match(h.context.markdownToHtml(md), /hello &lt;b&gt;x&lt;\/b&gt;/);
+    assert.deepEqual(h.scan('a < b > c and <https://example.com>').issues, []);
+  });
+  test(`${variant}: all rendered list markers get the same task diagnostics`, () => {
+    const h = harness(source);
+    for (const task of ['- [ ] Task', '* [ ] Task', '+ [x] Task', '1. [ ] Task', '  2) [X] Task', '* [ ]', '+ [x]', '1. [ ]']) {
+      const md = 'Intro\n' + task;
+      assert.match(h.context.markdownToHtml(md), /type="checkbox"/);
+      const result = h.scan(md);
+      assert.deepEqual(result.issues.map(x => [x.platform, x.severity, x.line]), [['qiita','info',2], ['zenn','info',2]]);
+      assert.deepEqual(result.scores, { github: 100, qiita: 98, zenn: 98 });
+    }
+    assert.deepEqual(h.scan('- [ ]joined\n:::message\n* [x] literal\n:::').issues.filter(x => x.severity === 'info'), []);
+  });
+  test(`${variant}: the details report the display limit in both languages and score every finding`, () => {
+    const h = harness(source);
+    const issues = h.byId('issues');
+    for (const lang of ['ja', 'en']) {
+      h.context.setLanguage(lang);
+      h.context.runCompatibility(':::message\ntext\n:::\n'.repeat(20));
+      assert.equal((issues.innerHTML.match(/data-issue-index=/g) || []).length, 24);
+      assert.match(issues.innerHTML, lang === 'ja' ? /全40件中24件.*残り16件/ : /Showing 24 of 40.*remaining 16/);
+      h.context.runCompatibility('* [ ] task\n'.repeat(20));
+      assert.equal(h.byId('scoreQiita').textContent, '60%');
+      assert.equal(h.byId('fillZenn').style.width, '60%');
+      h.context.runCompatibility('- [ ] task\n'.repeat(12));
+      assert.doesNotMatch(issues.innerHTML, /件中|Showing/);
+    }
+  });
   test(`${variant}: code fence metadata remains reportable without scanning its body`, () => {
     const h = harness(source), result = h.scan('```js title=example\n<div>code</div>\n```');
     assert.equal(result.issues.length, 3);
@@ -145,6 +190,29 @@ for (const variant of variants) {
       assert.equal(h.byId('languageButton').attrs['aria-label'], aria);
       assert.equal(h.byId('helpButton').attrs['aria-label'], help);
       assert.equal(h.byId('helpButton').title, help);
+    }
+  });
+  test(`${variant}: dialog, workspace and editor names follow the selected language`, () => {
+    const h = harness(source);
+    const names = {
+      workspace: ['Markdown編集エリア', 'Markdown editor workspace'],
+      filenameInput: ['出力ファイル名', 'Output file name'],
+      compareStyleA: ['比較スタイル A', 'Comparison style A'],
+      compareStyleB: ['比較スタイル B', 'Comparison style B'],
+      editor: ['Markdown入力欄', 'Markdown input'],
+      expandedEditor: ['拡大表示のMarkdown入力欄', 'Expanded Markdown input'],
+      customCssEditor: ['カスタムCSS', 'Custom CSS'],
+    };
+    const closeButtons = h.nodes.filter(node => node.dataset.closeDialog);
+    const toolbar = h.nodes.find(node => node.attrs.class === 'format-bar');
+    assert.equal(closeButtons.length, 4);
+    for (const lang of ['ja', 'en', 'ja']) {
+      h.context.setLanguage(lang);
+      for (const [id, labels] of Object.entries(names)) {
+        assert.equal(h.byId(id).attrs['aria-label'], labels[lang === 'ja' ? 0 : 1], id);
+      }
+      for (const button of closeButtons) assert.equal(button.attrs['aria-label'], lang === 'ja' ? '閉じる' : 'Close');
+      assert.equal(toolbar.attrs['aria-label'], lang === 'ja' ? '書式ツールバー' : 'Formatting toolbar');
     }
   });
   test(`${variant}: the title truncates cleanly without a version badge`, () => {

@@ -51,6 +51,18 @@ for(const variant of versions) {
     assert.equal(value.slice(headings[0].start).startsWith('# First'),true);
     assert.equal(value.slice(headings[1].start).startsWith('## Second'),true);
   });
+  test(variant+': ATX headings with up to three spaces end paragraphs and appear in the outline',()=>{
+    const value=['Intro',' # One','  ## Two','   ### Three ###','    # Four','   \\# Escaped'].join('\r\n');
+    const headings=JSON.parse(JSON.stringify(parseHeadings(source)(value)));
+    assert.deepEqual(headings.map(h=>[h.level,h.text,h.line]),[[1,'One',2],[2,'Two',3],[3,'Three',4]]);
+    assert.ok(value.slice(headings[2].start).startsWith('   ### Three'));
+    const ctx=vm.createContext({});
+    vm.runInContext(section(source,'    function escapeHtml(', '    function getThemeClass('),ctx);
+    assert.equal(ctx.markdownToHtml(value,'github'),[
+      '<p>Intro</p>','<h1 id="one">One</h1>','<h2 id="two">Two</h2>','<h3 id="three">Three</h3>',
+      '<p>    # Four<br>   # Escaped</p>',
+    ].join('\n'));
+  });
   test(variant+': literal search escapes punctuation and honors case',()=>{
     const h=finder(source,'[a] + [a]','[a]','literal');
     const a=JSON.parse(JSON.stringify(h.ctx.literalMatches(h.editor.value,h.els.findInput.value,true)));

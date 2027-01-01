@@ -27,8 +27,9 @@ if ($LASTEXITCODE -ne 0) { throw "Audit regression tests failed." }
 if ($LASTEXITCODE -ne 0) { throw "Mobile UI and release workflow regressions failed." }
 & node (Join-Path $Root "tests/document-tools.cjs")
 if ($LASTEXITCODE -ne 0) { throw "Document outline and search regressions failed." }
-Write-Host "[OK] Repository check passed." -ForegroundColor Green
 
 # Header icons and version visibility across source and generated releases.
 & node (Join-Path $Root "scripts/test-header-ui.cjs")
 if ($LASTEXITCODE -ne 0) { throw "Header UI regression failed." }
+
+Write-Host "[OK] Repository check passed." -ForegroundColor Green

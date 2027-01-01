@@ -20,7 +20,7 @@
 
 - Increase contrast for code language labels in the preview.
 
-## 1.1.0 - Unreleased
+## 1.1.0 - 2026-11-21
 
 - Correct the Japanese and English README download links to the actual `dist/index.html` release file, and keep supported Markdown headings independent of old release numbers.
 
